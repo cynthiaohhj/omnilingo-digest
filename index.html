@@ -60,6 +60,25 @@
     html.dark .vocab-term:hover {
       background: rgba(245, 158, 11, 0.32);
     }
+    .upgraded-term {
+      background: linear-gradient(transparent 58%, rgba(129, 140, 248, 0.32) 58%);
+      border-bottom: 1.5px dashed #4F46E5;
+      padding: 0 2px;
+      border-radius: 2px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #3730A3;
+      transition: background-color 0.15s ease;
+    }
+    .upgraded-term:hover { background: rgba(129, 140, 248, 0.32); }
+    html.dark .upgraded-term {
+      background: linear-gradient(transparent 58%, rgba(129, 140, 248, 0.25) 58%);
+      border-bottom-color: #818CF8;
+      color: #C7D2FE;
+    }
+    .any-word { cursor: pointer; border-radius: 2px; transition: background-color 0.12s ease; }
+    .any-word:hover { background-color: rgba(15, 118, 110, 0.12); }
+    html.dark .any-word:hover { background-color: rgba(45, 212, 191, 0.18); }
     .flip-scene { perspective: 1000px; }
     .flip-card {
       position: relative;
@@ -243,6 +262,19 @@
             <i data-lucide="download" class="h-3.5 w-3.5"></i> 匯出 CSV
           </button>
         </div>
+      </div>
+
+      <!-- Quick Live Dictionary Lookup -->
+      <div class="rounded-2xl border border-teal-200/80 bg-teal-50/40 p-4 dark:border-teal-900/60 dark:bg-slate-900">
+        <form id="quick-lookup-form" class="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-teal-600"></i>
+            <input id="quick-lookup-input" type="text" placeholder="輸入任何英文單字即時查詢（例：amortization、convexity、stochastic）..." class="w-full rounded-xl border border-stone-200 bg-white py-2 pl-9 pr-3 text-xs focus:border-teal-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" />
+          </div>
+          <button type="submit" class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800">
+            <i data-lucide="book-a" class="h-3.5 w-3.5"></i> 查詢並收藏
+          </button>
+        </form>
       </div>
 
       <!-- Progress Bar -->
@@ -1030,6 +1062,8 @@
       level: 'all',
       search: '',
       viewMode: 'bilingual', // 'bilingual' | 'en' | 'zh'
+      difficultyUpgraded: false,
+      modalEntry: null,
       speechRate: 1.0,
       isSpeaking: false,
       autoRefreshMin: WEEKLY_MINUTES,
@@ -1095,29 +1129,77 @@
         .replace(/"/g, '&quot;');
     }
 
+    const UPGRADE_MAP = {
+      'fell': { to: 'plummeted', ipa: '/ˈplʌm.ɪ.tɪd/', pos: 'v.', zh: '驟降／暴跌（原：fell）', note: '財經新聞進階動詞，比 fell 更具戲劇張力，常用於股價或指標大幅回落。', example: 'The benchmark index plummeted amid renewed semiconductor headwinds.' },
+      'slid': { to: 'retreated', ipa: '/rɪˈtriː.tɪd/', pos: 'v.', zh: '回落／走跌（原：slid）', note: '在市場評論中用來形容價格或指數「自高點拉回」。', example: 'Chipmakers retreated following tighter export restrictions.' },
+      'dropped': { to: 'receded', ipa: '/rɪˈsiː.dɪd/', pos: 'v.', zh: '消退／下滑（原：dropped）', note: '常用於經濟信心、需求或通膨壓力逐步減弱的語境。', example: 'Consumer confidence receded sharply below market expectations.' },
+      'jumped': { to: 'surged', ipa: '/sɜːrdʒd/', pos: 'v.', zh: '飆升／勁揚（原：jumped）', note: '財經與科技報導高頻字，形容價格、募資額或流量強勁攀升。', example: 'Global tech funding surged 89% across mega rounds.' },
+      'gained': { to: 'advanced', ipa: '/ədˈvænst/', pos: 'v.', zh: '走揚／推進（原：gained）', note: '比 gained 更正式，常見於股市盤後分析與研究報告。', example: 'Crude futures advanced on supply disruption risks.' },
+      'widened': { to: 'expanded', ipa: '/ɪkˈspæn.dɪd/', pos: 'v.', zh: '擴大／走闊（原：widened）', note: '形容利差（spreads）或差距擴張時的專業用詞。', example: 'Lower-rated corporate credit spreads expanded notably.' },
+      'tightened': { to: 'constricted', ipa: '/kənˈstrɪk.tɪd/', pos: 'v.', zh: '收緊／受壓縮（原：tightened）', note: '用於描述金融情勢或流動性明顯緊縮的學術／專業表達。', example: 'Financial conditions constricted as borrowing costs climbed.' },
+      'concerns': { to: 'apprehensions', ipa: '/ˌæp.rɪˈhen.ʃənz/', pos: 'n.', zh: '憂慮／戒心（原：concerns）', note: '比 concerns 更進階的 C1 名詞，常用於社論與央行分析。', example: 'Apprehensions over sticky inflation persisted among investors.' },
+      'weaknesses': { to: 'vulnerabilities', ipa: '/ˌvʌl.nər.əˈbɪl.ə.tiz/', pos: 'n.', zh: '脆弱點／資安漏洞（原：weaknesses）', note: '資安與風險管理極高頻的專業名詞，比 weaknesses 更精準。', example: 'Researchers identified critical vulnerabilities in legacy encryption.' },
+      'upgrades': { to: 'enhancements', ipa: '/ɪnˈhɑːns.mənts/', pos: 'n.', zh: '升級／強化措施（原：upgrades）', note: '科技與系統營運報告常用字，語氣較 upgrades 更正式。', example: 'Infrastructure enhancements are slated ahead of the T+1 transition.' },
+      'projected': { to: 'forecast', ipa: '/ˈfɔːr.kɑːst/', pos: 'v.', zh: '預測／預估（原：projected）', note: '總經預測與財報展望最常用的動詞（過去式亦同）。', example: 'Headline PCE inflation is forecast to moderate next year.' },
+      'highlighting': { to: 'underscoring', ipa: '/ˌʌn.dərˈskɔːr.ɪŋ/', pos: 'v.', zh: '凸顯／強調（原：highlighting）', note: '學術論文與《經濟學人》超愛用的 C1 連接動詞。', example: 'The vote passed 331–0, underscoring bipartisan security priorities.' },
+      'increasingly': { to: 'progressively', ipa: '/prəˈɡres.ɪv.li/', pos: 'adv.', zh: '日益／漸進地（原：increasingly）', note: '適合用於研究摘要與趨勢分析中描述持續變化。', example: 'Teams rely progressively on automated proof assistants.' },
+      'emphasized': { to: 'reiterated', ipa: '/riˈɪt.ər.eɪ.tɪd/', pos: 'v.', zh: '重申／再度強調（原：emphasized）', note: '央行主席談話與政策聲明中最經典的用詞。', example: 'Policymakers reiterated that verification remains indispensable.' },
+      'practical': { to: 'pragmatic', ipa: '/præɡˈmæt.ɪk/', pos: 'adj.', zh: '務實的（原：practical）', note: '強調兼顧現實限制與可行性的高階形容詞。', example: 'Knowing theoretical limits guides engineers toward pragmatic solutions.' },
+      'elevated': { to: 'heightened', ipa: '/ˈhaɪ.tənd/', pos: 'adj.', zh: '升高的／加劇的（原：elevated）', note: '常用來修飾通膨預期、波動性或地緣政治風險。', example: 'Inflation expectations remained heightened amid oil shocks.' },
+      'noted': { to: 'observed', ipa: '/əbˈzɜːrvd/', pos: 'v.', zh: '觀察到／指出（原：noted）', note: '論文與研報轉述機構或學者見解的正式動詞。', example: 'Economists observed that tighter credit dampened sentiment.' },
+      'showed': { to: 'indicated', ipa: '/ˈɪn.dɪ.keɪ.tɪd/', pos: 'v.', zh: '顯示／指出（原：showed）', note: '學術寫作中比 showed 更客觀謹慎的表達方式。', example: 'Exchange data indicated net foreign institutional buying.' },
+      'subtle': { to: 'nuanced', ipa: '/ˈnuː.ɑːnst/', pos: 'adj.', zh: '細微且多層次的（原：subtle）', note: 'C1 等級形容詞，描述複雜問題中的細節差異。', example: 'Automated proofs can still conceal nuanced logical gaps.' }
+    };
+
+    function wrapPlainWords(rawText) {
+      return escapeHtml(rawText).replace(/\b([A-Za-z][A-Za-z'-]{2,})\b/g, (m) => {
+        const lower = m.toLowerCase();
+        if (state.difficultyUpgraded && UPGRADE_MAP[lower]) {
+          const up = UPGRADE_MAP[lower];
+          const display = (m[0] === m[0].toUpperCase())
+            ? up.to.charAt(0).toUpperCase() + up.to.slice(1)
+            : up.to;
+          return `<span class="upgraded-term" data-upgrade="${escapeHtml(lower)}" title="點擊查看進階替換說明">${escapeHtml(display)}</span>`;
+        }
+        return `<span class="any-word" data-any="${escapeHtml(lower)}">${escapeHtml(m)}</span>`;
+      });
+    }
+
     function annotateEnglish(text) {
       if (!text) return '';
-      // If text contains explicit [[term]] markers
       if (text.includes('[[')) {
-        return escapeHtml(text).replace(/\[\[([^\]]+)\]\]/g, (_, rawTerm) => {
-          const key = rawTerm.toLowerCase();
-          if (GLOSSARY[key]) {
-            return `<span class="vocab-term" data-vocab="${escapeHtml(key)}">${escapeHtml(rawTerm)}</span>`;
+        const parts = text.split(/(\[\[[^\]]+\]\])/g);
+        return parts.map(part => {
+          const match = part.match(/^\[\[([^\]]+)\]\]$/);
+          if (match) {
+            const rawTerm = match[1];
+            const key = rawTerm.toLowerCase();
+            if (GLOSSARY[key]) {
+              return `<span class="vocab-term" data-vocab="${escapeHtml(key)}">${escapeHtml(rawTerm)}</span>`;
+            }
+            return escapeHtml(rawTerm);
           }
-          return escapeHtml(rawTerm);
-        });
+          return wrapPlainWords(part);
+        }).join('');
       }
-      // Auto-highlight glossary words for live-fetched RSS articles
-      let out = escapeHtml(text);
+      // For live-fetched RSS articles: mark GLOSSARY hits first, wrap remaining words for click-lookup
       const keys = Object.keys(GLOSSARY).sort((a, b) => b.length - a.length);
+      let working = text;
+      const tokens = [];
       for (const key of keys) {
         const safe = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const re = new RegExp(`\\b(${safe}s?)\\b`, 'i');
-        if (re.test(out)) {
-          out = out.replace(re, `<span class="vocab-term" data-vocab="${escapeHtml(key)}">$1</span>`);
-        }
+        working = working.replace(re, (m) => {
+          const id = tokens.length;
+          tokens.push(`<span class="vocab-term" data-vocab="${escapeHtml(key)}">${escapeHtml(m)}</span>`);
+          return `@@GLOSS_${id}@@`;
+        });
       }
-      return out;
+      return working.split(/(@@GLOSS_\d+@@)/g).map(seg => {
+        const tm = seg.match(/^@@GLOSS_(\d+)@@$/);
+        if (tm) return tokens[Number(tm[1])];
+        return wrapPlainWords(seg);
+      }).join('');
     }
 
     function speakText(text, rate = 1.0) {
@@ -1435,6 +1517,10 @@
               <button data-mode="bilingual" class="mode-btn rounded-lg px-2.5 py-1 text-xs font-semibold ${state.viewMode === 'bilingual' ? 'bg-white text-teal-700 shadow-sm dark:bg-slate-900 dark:text-teal-300' : 'text-stone-500 hover:text-stone-800 dark:text-slate-400'}">中英對照</button>
               <button data-mode="en" class="mode-btn rounded-lg px-2.5 py-1 text-xs font-semibold ${state.viewMode === 'en' ? 'bg-white text-teal-700 shadow-sm dark:bg-slate-900 dark:text-teal-300' : 'text-stone-500 hover:text-stone-800 dark:text-slate-400'}">純英文</button>
               <button data-mode="zh" class="mode-btn rounded-lg px-2.5 py-1 text-xs font-semibold ${state.viewMode === 'zh' ? 'bg-white text-teal-700 shadow-sm dark:bg-slate-900 dark:text-teal-300' : 'text-stone-500 hover:text-stone-800 dark:text-slate-400'}">純中文</button>
+              <div class="mx-1 h-4 w-px bg-stone-200 dark:bg-slate-700"></div>
+              <button id="difficulty-toggle-btn" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${state.difficultyUpgraded ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-700 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-950/60'}">
+                <i data-lucide="arrow-up-circle" class="h-3.5 w-3.5"></i> ${state.difficultyUpgraded ? '已升級 C1+' : '難度升級'}
+              </button>
             </div>
             <div class="flex items-center gap-2">
               <select id="speech-rate-select" class="rounded-lg border border-stone-200 bg-white px-2 py-1 text-xs font-medium dark:border-slate-700 dark:bg-slate-900">
@@ -1451,7 +1537,7 @@
           <!-- Tip -->
           <p class="flex items-center gap-1.5 text-[11px] text-amber-800 dark:text-amber-300">
             <i data-lucide="sparkles" class="h-3.5 w-3.5 shrink-0"></i>
-            點擊內文<span class="vocab-term pointer-events-none mx-0.5">黃底標註詞彙</span>即可查看音標、財經背景並一鍵加入單字本。
+            點擊<span class="vocab-term pointer-events-none mx-0.5">黃底詞彙</span>看專業解析、<span class="upgraded-term pointer-events-none mx-0.5">紫底詞彙</span>看 C1 進階替換，或<strong>點任意英文單字</strong>即時查字典！
           </p>
 
           <!-- Bilingual Body -->
@@ -1508,23 +1594,36 @@
           }
         });
       }
+      const diffBtn = document.getElementById('difficulty-toggle-btn');
+      if (diffBtn) {
+        diffBtn.addEventListener('click', () => {
+          state.difficultyUpgraded = !state.difficultyUpgraded;
+          showToast(state.difficultyUpgraded ? '已將部分動詞與名詞升級為 C1 進階用詞' : '已切回標準用詞版本');
+          renderReader();
+        });
+      }
       panel.querySelectorAll('.vocab-term[data-vocab]').forEach(el => {
         el.addEventListener('click', () => openVocabModal(el.dataset.vocab));
+      });
+      panel.querySelectorAll('.upgraded-term[data-upgrade]').forEach(el => {
+        el.addEventListener('click', () => openUpgradeModal(el.dataset.upgrade));
+      });
+      panel.querySelectorAll('.any-word[data-any]').forEach(el => {
+        el.addEventListener('click', () => lookupWordOnline(el.dataset.any));
       });
       if (window.lucide) lucide.createIcons({ nodes: [panel] });
     }
 
     // ==================== VOCAB MODAL ====================
-    function openVocabModal(key) {
-      const entry = GLOSSARY[key];
-      if (!entry) return;
-      state.modalWordKey = key;
-      document.getElementById('vm-pos').textContent = entry.pos;
+    function showEntryModal(entry) {
+      state.modalEntry = entry;
+      state.modalWordKey = entry.word.toLowerCase();
+      document.getElementById('vm-pos').textContent = entry.pos || 'term';
       document.getElementById('vm-word').textContent = entry.word;
-      document.getElementById('vm-ipa').textContent = entry.ipa;
-      document.getElementById('vm-zh').textContent = entry.zh;
-      document.getElementById('vm-finance-note').textContent = entry.note;
-      document.getElementById('vm-example').textContent = entry.example;
+      document.getElementById('vm-ipa').textContent = entry.ipa || '';
+      document.getElementById('vm-zh').textContent = entry.zh || '';
+      document.getElementById('vm-finance-note').textContent = entry.note || '';
+      document.getElementById('vm-example').textContent = entry.example || '（暫無例句）';
 
       const exists = state.vocab.some(v => v.word.toLowerCase() === entry.word.toLowerCase());
       const saveBtn = document.getElementById('vm-save-btn');
@@ -1537,6 +1636,67 @@
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       if (window.lucide) lucide.createIcons({ nodes: [modal] });
+    }
+
+    function openVocabModal(key) {
+      const entry = GLOSSARY[key];
+      if (!entry) return;
+      showEntryModal(entry);
+    }
+
+    function openUpgradeModal(origKey) {
+      const up = UPGRADE_MAP[origKey];
+      if (!up) return;
+      showEntryModal({
+        word: up.to,
+        ipa: up.ipa,
+        pos: `C1 進階替換 · ${up.pos}`,
+        zh: up.zh,
+        note: up.note,
+        example: up.example
+      });
+    }
+
+    async function lookupWordOnline(rawWord) {
+      const word = String(rawWord || '').trim().toLowerCase().replace(/[^a-z'-]/g, '');
+      if (!word) return;
+      if (GLOSSARY[word]) { openVocabModal(word); return; }
+      if (UPGRADE_MAP[word]) { openUpgradeModal(word); return; }
+
+      showEntryModal({
+        word,
+        ipa: '查詢中...',
+        pos: '即時字典',
+        zh: '正在連線查詢 Free Dictionary API...',
+        note: '稍候片刻即可查看音標、英文定義與例句。',
+        example: ''
+      });
+      try {
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+        if (!res.ok) throw new Error('not found');
+        const data = await res.json();
+        const item = data[0];
+        const ipa = item.phonetic || (item.phonetics && item.phonetics.find(p => p.text)?.text) || '';
+        const meaning = item.meanings && item.meanings[0];
+        const def = meaning && meaning.definitions && meaning.definitions[0];
+        showEntryModal({
+          word: item.word || word,
+          ipa,
+          pos: meaning ? meaning.partOfSpeech : 'word',
+          zh: def ? def.definition : '已找到此單字，但無詳細釋義。',
+          note: '（來源：Free Dictionary API 即時查詢）可點擊下方按鈕直接收藏進單字本。',
+          example: (def && def.example) ? def.example : ''
+        });
+      } catch (e) {
+        showEntryModal({
+          word,
+          ipa: '',
+          pos: '未查到',
+          zh: '無法透過線上字典取得這個單字的釋義',
+          note: '可能是專有名詞、數字變化形，或目前網路連線受限。你仍可按下方按鈕加入單字本，自行補充中文說明。',
+          example: ''
+        });
+      }
     }
 
     function closeVocabModal() {
@@ -1851,20 +2011,27 @@
         if (e.target.id === 'vocab-modal') closeVocabModal();
       });
       document.getElementById('vm-speak').addEventListener('click', () => {
-        if (state.modalWordKey && GLOSSARY[state.modalWordKey]) {
-          speakText(GLOSSARY[state.modalWordKey].word, 0.9);
-        }
+        const w = state.modalEntry ? state.modalEntry.word : (state.modalWordKey && GLOSSARY[state.modalWordKey]?.word);
+        if (w) speakText(w, 0.9);
       });
       document.getElementById('vm-save-btn').addEventListener('click', () => {
-        const entry = state.modalWordKey ? GLOSSARY[state.modalWordKey] : null;
+        const entry = state.modalEntry || (state.modalWordKey ? GLOSSARY[state.modalWordKey] : null);
         if (!entry) return;
         if (!state.vocab.some(v => v.word.toLowerCase() === entry.word.toLowerCase())) {
           state.vocab.unshift({ ...entry, status: 'review', addedAt: '2026-12-24' });
           saveVocab();
           showToast(`已將「${entry.word}」加入單字本`);
-          openVocabModal(state.modalWordKey);
+          showEntryModal(entry);
         }
       });
+      const qlForm = document.getElementById('quick-lookup-form');
+      if (qlForm) {
+        qlForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = document.getElementById('quick-lookup-input').value.trim();
+          if (val) lookupWordOnline(val);
+        });
+      }
 
       // Vocab Tab controls
       document.querySelectorAll('.vfilter-btn').forEach(btn => {
