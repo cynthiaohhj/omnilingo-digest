@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniLingo Digest — 財經・科技・數學雙語學習誌</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'sans-serif'],
+            serif: ['Georgia', 'Cambria', 'Times New Roman', 'Noto Serif TC', 'serif']
+          },
+          colors: {
+            paper: '#FAF8F4',
+            ink: '#1C2430',
+            accent: '#0F766E',
+            'accent-soft': '#E6F4F2',
+            ambermark: '#FEF3C7',
+            ambertext: '#92400E'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: #FAF8F4;
+      color: #1C2430;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    html.dark body {
+      background-color: #0F172A;
+      color: #E2E8F0;
+    }
+    .vocab-term {
+      background: linear-gradient(transparent 58%, rgba(251, 191, 36, 0.42) 58%);
+      border-bottom: 1.5px dashed #D97706;
+      padding: 0 2px;
+      border-radius: 2px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .vocab-term:hover {
+      background: rgba(251, 191, 36, 0.35);
+    }
+    html.dark .vocab-term {
+      background: linear-gradient(transparent 58%, rgba(245, 158, 11, 0.28) 58%);
+      border-bottom-color: #F59E0B;
+      color: #FDE68A;
+    }
+    html.dark .vocab-term:hover {
+      background: rgba(245, 158, 11, 0.32);
+    }
+    .flip-scene { perspective: 1000px; }
+    .flip-card {
+      position: relative;
+      width: 100%;
+      min-height: 280px;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .flip-card.is-flipped { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back { transform: rotateY(180deg); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.25s ease-out both; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 border-b border-stone-200/90 bg-[#FAF8F4]/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white shadow-sm">
+          <i data-lucide="newspaper" class="h-5 w-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="truncate text-base font-bold tracking-tight sm:text-lg">OmniLingo <span class="font-normal text-teal-700 dark:text-teal-400">Digest</span></h1>
+          <p class="hidden truncate text-[11px] text-stone-500 dark:text-slate-400 sm:block">財經 · 科技 · 數學雙語學習誌</p>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="hidden items-center gap-1 rounded-xl bg-stone-200/60 p-1 dark:bg-slate-800 md:flex" aria-label="主要導覽">
+        <button data-tab="news" class="tab-btn flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition">
+          <i data-lucide="book-open" class="h-4 w-4"></i> 每日新聞
+        </button>
+        <button data-tab="vocab" class="tab-btn flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition">
+          <i data-lucide="layers" class="h-4 w-4"></i> 單字本
+          <span id="nav-vocab-count" class="ml-0.5 rounded-full bg-teal-700 px-1.5 py-0.5 text-[10px] font-bold text-white">0</span>
+        </button>
+        <button data-tab="quiz" class="tab-btn flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition">
+          <i data-lucide="help-circle" class="h-4 w-4"></i> 互動測驗
+        </button>
+        <button data-tab="markets" class="tab-btn flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition">
+          <i data-lucide="trending-up" class="h-4 w-4"></i> 市場快覽
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle" title="切換深淺色主題" class="flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-600 hover:bg-stone-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+          <i data-lucide="moon" id="theme-icon" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Tabs -->
+    <div class="flex items-center gap-1 overflow-x-auto border-t border-stone-200/70 px-3 py-1.5 no-scrollbar dark:border-slate-800 md:hidden">
+      <button data-tab="news" class="tab-btn shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium">每日新聞</button>
+      <button data-tab="vocab" class="tab-btn shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium">單字本 <span id="nav-vocab-count-mobile" class="ml-0.5 rounded-full bg-teal-700 px-1.5 py-0.5 text-[10px] text-white">0</span></button>
+      <button data-tab="quiz" class="tab-btn shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium">互動測驗</button>
+      <button data-tab="markets" class="tab-btn shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium">市場快覽</button>
+    </div>
+  </header>
+
+  <!-- Market Ticker Strip -->
+  <div class="border-b border-stone-200/80 bg-white/80 dark:border-slate-800 dark:bg-slate-900/60">
+    <div class="mx-auto flex max-w-7xl items-center gap-4 overflow-x-auto px-4 py-2 text-xs no-scrollbar sm:px-6">
+      <span class="shrink-0 font-semibold text-stone-400 dark:text-slate-500">2026/12/23 關鍵指標</span>
+      <div class="flex shrink-0 items-center gap-1.5"><span class="font-medium text-stone-600 dark:text-slate-300">加權指數 TAIEX</span><span class="font-bold">37,271.13</span><span class="rounded bg-rose-50 px-1.5 py-0.5 font-semibold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">-3.61%</span></div>
+      <div class="h-3 w-px shrink-0 bg-stone-200 dark:bg-slate-700"></div>
+      <div class="flex shrink-0 items-center gap-1.5"><span class="font-medium text-stone-600 dark:text-slate-300">S&amp;P 500</span><span class="font-bold">7,318.07</span><span class="rounded bg-rose-50 px-1.5 py-0.5 font-semibold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">-31.09</span></div>
+      <div class="h-3 w-px shrink-0 bg-stone-200 dark:bg-slate-700"></div>
+      <div class="flex shrink-0 items-center gap-1.5"><span class="font-medium text-stone-600 dark:text-slate-300">Fed 利率</span><span class="font-bold">4.00–4.25%</span><span class="rounded bg-amber-50 px-1.5 py-0.5 font-semibold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">升息 25bp</span></div>
+      <div class="h-3 w-px shrink-0 bg-stone-200 dark:bg-slate-700"></div>
+      <div class="flex shrink-0 items-center gap-1.5"><span class="font-medium text-stone-600 dark:text-slate-300">美 10Y 殖利率</span><span class="font-bold">~5.02%</span></div>
+      <div class="h-3 w-px shrink-0 bg-stone-200 dark:bg-slate-700"></div>
+      <div class="flex shrink-0 items-center gap-1.5"><span class="font-medium text-stone-600 dark:text-slate-300">Brent 原油</span><span class="font-bold">$93.90</span><span class="rounded bg-emerald-50 px-1.5 py-0.5 font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">+3.6%</span></div>
+      <div class="h-3 w-px shrink-0 bg-stone-200 dark:bg-slate-700"></div>
+      <div class="flex shrink-0 items-center gap-1.5"><span class="font-medium text-stone-600 dark:text-slate-300">黃金現貨</span><span class="font-bold">$3,593</span></div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
+
+    <!-- ==================== TAB 1: NEWS ==================== -->
+    <section id="tab-news" class="space-y-5">
+      <!-- Auto-Fetch RSS Control Bar -->
+      <div class="rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-4">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 dark:bg-teal-950/70 dark:text-teal-300">
+              <span id="live-dot" class="h-2 w-2 rounded-full bg-teal-500"></span>
+              自動抓取來源
+            </span>
+            <select id="rss-source-select" class="rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-medium text-stone-700 focus:border-teal-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+              <optgroup label="財經新聞 Finance">
+                <option value="https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664">CNBC Finance</option>
+                <option value="https://feeds.bbci.co.uk/news/business/rss.xml">BBC Business</option>
+                <option value="https://finance.yahoo.com/news/rssindex">Yahoo Finance</option>
+                <option value="https://feeds.content.dowjones.io/public/rss/mw_topstories">MarketWatch Top Stories</option>
+              </optgroup>
+              <optgroup label="科技業 Tech & AI">
+                <option value="https://techcrunch.com/feed/">TechCrunch</option>
+                <option value="https://www.theverge.com/rss/index.xml">The Verge</option>
+                <option value="https://feeds.arstechnica.com/arstechnica/index">Ars Technica</option>
+              </optgroup>
+              <optgroup label="數學與科學 Math & Science">
+                <option value="https://www.quantamagazine.org/feed/">Quanta Magazine</option>
+                <option value="https://www.sciencedaily.com/rss/computers_math/mathematics.xml">ScienceDaily Math</option>
+              </optgroup>
+            </select>
+            <select id="auto-refresh-select" title="自動抓取頻率" class="rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-medium text-stone-700 focus:border-teal-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+              <option value="10080" selected>自動更新：每週一次</option>
+              <option value="0">自動更新：關閉</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="fetch-status" class="text-xs text-stone-500 dark:text-slate-400">已載入 10 則跨領域精選雙語文章（2026/12）</span>
+            <button id="fetch-now-btn" class="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-teal-800 disabled:opacity-60">
+              <i data-lucide="refresh-cw" id="fetch-icon" class="h-3.5 w-3.5"></i>
+              立即抓取最新新聞
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters & Search -->
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div id="category-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 sm:w-56">
+            <i data-lucide="search" class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-400"></i>
+            <input id="search-input" type="text" placeholder="搜尋財經、科技、數學文章或詞彙..." class="w-full rounded-lg border border-stone-200 bg-white py-1.5 pl-8 pr-3 text-xs focus:border-teal-600 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" />
+          </div>
+          <select id="level-filter" class="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium focus:border-teal-600 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+            <option value="all">全部難度</option>
+            <option value="B1–B2">B1–B2 進階</option>
+            <option value="B2–C1">B2–C1 專業</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Master-Detail Layout -->
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <!-- Left Article List -->
+        <aside class="space-y-2.5 lg:col-span-4" id="article-list"></aside>
+
+        <!-- Right Bilingual Reader -->
+        <article class="lg:col-span-8">
+          <div id="reader-panel" class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-7"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: VOCAB ==================== -->
+    <section id="tab-vocab" class="hidden space-y-5">
+      <div class="flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-lg font-bold">我的跨領域英文單字本</h2>
+          <p class="mt-0.5 text-xs text-stone-500 dark:text-slate-400">點擊新聞內的黃底詞彙即可收藏。支援翻卡複習與匯出 CSV。</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="toggle-flashcard-btn" class="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-800">
+            <i data-lucide="sparkles" class="h-3.5 w-3.5"></i> 翻卡複習模式
+          </button>
+          <button id="add-vocab-open-btn" class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+            <i data-lucide="plus" class="h-3.5 w-3.5"></i> 新增單字
+          </button>
+          <button id="export-csv-btn" class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+            <i data-lucide="download" class="h-3.5 w-3.5"></i> 匯出 CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="rounded-2xl border border-stone-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <div class="mb-2 flex items-center justify-between text-xs font-medium">
+          <span id="vocab-progress-label">熟記進度：0 / 0</span>
+          <div class="flex items-center gap-1.5">
+            <button data-vfilter="all" class="vfilter-btn rounded-md px-2.5 py-1 text-xs font-medium">全部</button>
+            <button data-vfilter="review" class="vfilter-btn rounded-md px-2.5 py-1 text-xs font-medium">需複習</button>
+            <button data-vfilter="mastered" class="vfilter-btn rounded-md px-2.5 py-1 text-xs font-medium">已熟記</button>
+          </div>
+        </div>
+        <div class="h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-slate-700">
+          <div id="vocab-progress-bar" class="h-full rounded-full bg-teal-600 transition-all duration-300" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Flashcard Study Area -->
+      <div id="flashcard-area" class="hidden rounded-2xl border border-teal-200 bg-teal-50/40 p-5 dark:border-teal-900 dark:bg-slate-900">
+        <div class="mb-3 flex items-center justify-between">
+          <span id="fc-counter" class="text-xs font-semibold text-teal-800 dark:text-teal-300">1 / 1</span>
+          <button id="close-flashcard-btn" class="rounded-lg px-2.5 py-1 text-xs font-medium text-stone-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-800">返回清單</button>
+        </div>
+        <div class="flip-scene mx-auto max-w-xl">
+          <div id="fc-card" class="flip-card">
+            <div class="flip-face flex flex-col items-center justify-center rounded-2xl border border-stone-200 bg-white p-8 text-center shadow-md dark:border-slate-700 dark:bg-slate-800">
+              <span id="fc-pos" class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-900/50 dark:text-amber-300"></span>
+              <h3 id="fc-word" class="mt-3 font-serif text-3xl font-bold tracking-tight"></h3>
+              <p id="fc-ipa" class="mt-1 text-sm text-stone-500 dark:text-slate-400"></p>
+              <button id="fc-speak-btn" class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3.5 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-100 dark:bg-teal-950 dark:text-teal-300">
+                <i data-lucide="volume-2" class="h-3.5 w-3.5"></i> 朗讀發音
+              </button>
+              <p class="mt-6 text-[11px] text-stone-400">點擊卡片翻面查看中文與財經說明</p>
+            </div>
+            <div class="flip-face flip-back flex flex-col justify-center rounded-2xl border border-teal-200 bg-white p-7 shadow-md dark:border-teal-800 dark:bg-slate-800">
+              <h4 id="fc-zh" class="text-xl font-bold text-teal-800 dark:text-teal-300"></h4>
+              <p id="fc-note" class="mt-2 text-sm leading-relaxed text-stone-600 dark:text-slate-300"></p>
+              <div class="mt-4 rounded-xl bg-stone-50 p-3 text-xs italic leading-relaxed text-stone-600 dark:bg-slate-900 dark:text-slate-300" id="fc-example"></div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <button id="fc-prev-btn" class="rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">← 上一張</button>
+          <button id="fc-review-btn" class="rounded-lg bg-amber-100 px-4 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-200 dark:bg-amber-900/50 dark:text-amber-200">需再複習</button>
+          <button id="fc-master-btn" class="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700">✓ 已熟記</button>
+          <button id="fc-next-btn" class="rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">下一張 →</button>
+        </div>
+      </div>
+
+      <!-- Vocab Grid List -->
+      <div id="vocab-grid" class="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- ==================== TAB 3: QUIZ ==================== -->
+    <section id="tab-quiz" class="hidden">
+      <div class="mx-auto max-w-3xl space-y-5">
+        <div class="flex flex-col gap-2 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-lg font-bold">財經・科技・數學 × 英文隨堂測驗</h2>
+            <p class="mt-0.5 text-xs text-stone-500 dark:text-slate-400">題目直接來自本期新聞內容，幫助檢視理解與記憶。</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="quiz-score-badge" class="rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-800 dark:bg-teal-950 dark:text-teal-300">得分：0 / 0</span>
+            <button id="quiz-reset-btn" class="rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">重新測驗</button>
+          </div>
+        </div>
+        <div id="quiz-container" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: MARKETS ==================== -->
+    <section id="tab-markets" class="hidden space-y-5">
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-7">
+          <div class="mb-3 flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold">黃金年度收盤價走勢 (2021–2026)</h2>
+              <p class="text-xs text-stone-500 dark:text-slate-400">美元／盎司（2026 統計至 12 月 22 日，資料來源：Kitco / Admiral Markets）</p>
+            </div>
+            <span class="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">2026 YTD -17.3%</span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="gold-chart"></canvas>
+          </div>
+          <p class="mt-3 text-xs leading-relaxed text-stone-500 dark:text-slate-400">
+            財經小解析：黃金本身不生息（non-yielding asset），當美國 10 年期公債殖利率突破 5%、Fed 再度升息時，持有黃金的<strong>機會成本（opportunity cost）</strong>上升，因此價格從 2025 年底的 $4,354 回落至約 $3,599。
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-5">
+          <h2 class="text-base font-bold">2026/12/22–23 市場關鍵數據表</h2>
+          <p class="mb-3 text-xs text-stone-500 dark:text-slate-400">點擊各指標可切換回對應新聞深入學習</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-stone-200 text-stone-500 dark:border-slate-700 dark:text-slate-400">
+                  <th class="py-2 font-semibold">指標</th>
+                  <th class="py-2 text-right font-semibold">數值</th>
+                  <th class="py-2 text-right font-semibold">變動 / 狀態</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-100 dark:divide-slate-800">
+                <tr><td class="py-2.5 font-medium">台股加權 TAIEX</td><td class="py-2.5 text-right font-bold">37,271.13</td><td class="py-2.5 text-right font-semibold text-rose-600">-3.61%</td></tr>
+                <tr><td class="py-2.5 font-medium">台積電 TSMC</td><td class="py-2.5 text-right font-bold">NT$2,065</td><td class="py-2.5 text-right font-semibold text-rose-600">-3.73%</td></tr>
+                <tr><td class="py-2.5 font-medium">S&amp;P 500</td><td class="py-2.5 text-right font-bold">7,318.07</td><td class="py-2.5 text-right font-semibold text-rose-600">-31.09 pts</td></tr>
+                <tr><td class="py-2.5 font-medium">Nasdaq</td><td class="py-2.5 text-right font-bold">24,745.98</td><td class="py-2.5 text-right font-semibold text-rose-600">-1.1%</td></tr>
+                <tr><td class="py-2.5 font-medium">Fed 基準利率</td><td class="py-2.5 text-right font-bold">4.00–4.25%</td><td class="py-2.5 text-right font-semibold text-amber-600">12/9 +25 bps</td></tr>
+                <tr><td class="py-2.5 font-medium">美 10Y 公債殖利率</td><td class="py-2.5 text-right font-bold">5.01–5.03%</td><td class="py-2.5 text-right text-stone-500">高檔震盪</td></tr>
+                <tr><td class="py-2.5 font-medium">美元指數 DXY</td><td class="py-2.5 text-right font-bold">~106.3</td><td class="py-2.5 text-right text-stone-500">近 21 月高點</td></tr>
+                <tr><td class="py-2.5 font-medium">Brent 原油</td><td class="py-2.5 text-right font-bold">$93.90/bbl</td><td class="py-2.5 text-right font-semibold text-emerald-600">+3.6%</td></tr>
+                <tr><td class="py-2.5 font-medium">WTI 原油</td><td class="py-2.5 text-right font-bold">$84.34/bbl</td><td class="py-2.5 text-right font-semibold text-emerald-600">+3.3%</td></tr>
+                <tr><td class="py-2.5 font-medium">美消費者信心指數</td><td class="py-2.5 text-right font-bold">92.2</td><td class="py-2.5 text-right font-semibold text-rose-600">-10.2 pts</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Core Finance Glossary Cheat Sheet -->
+      <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <h3 class="text-base font-bold">核心跨領域英文字典速查（財經・科技・數學，點擊一鍵收藏）</h3>
+        <div id="glossary-cheat-sheet" class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Vocab Popover Modal -->
+  <div id="vocab-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]">
+    <div class="fade-up w-full max-w-md rounded-2xl border border-stone-200 bg-white p-5 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="vm-pos" class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800 dark:bg-amber-900/50 dark:text-amber-300"></span>
+          <h3 id="vm-word" class="mt-1.5 font-serif text-2xl font-bold"></h3>
+          <p id="vm-ipa" class="text-xs text-stone-500 dark:text-slate-400"></p>
+        </div>
+        <button id="vm-close" class="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-slate-800 dark:hover:text-slate-200">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div class="mt-3 border-t border-stone-100 pt-3 dark:border-slate-800">
+        <p id="vm-zh" class="text-base font-bold text-teal-700 dark:text-teal-400"></p>
+        <p id="vm-finance-note" class="mt-1.5 text-sm leading-relaxed text-stone-600 dark:text-slate-300"></p>
+        <div class="mt-3 rounded-xl bg-stone-50 p-3 text-xs italic leading-relaxed text-stone-600 dark:bg-slate-800 dark:text-slate-300">
+          <span class="not-italic font-semibold text-stone-500 dark:text-slate-400">例句：</span><span id="vm-example"></span>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center justify-between gap-2">
+        <button id="vm-speak" class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+          <i data-lucide="volume-2" class="h-3.5 w-3.5"></i> 唸出單字
+        </button>
+        <button id="vm-save-btn" class="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800">
+          <i data-lucide="bookmark-plus" class="h-3.5 w-3.5"></i> 加入單字本
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom Vocab Modal -->
+  <div id="add-vocab-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]">
+    <div class="fade-up w-full max-w-md rounded-2xl border border-stone-200 bg-white p-5 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">新增自訂財經單字</h3>
+        <button id="av-close" class="rounded-lg p-1 text-stone-400 hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <form id="add-vocab-form" class="mt-4 space-y-3">
+        <div>
+          <label class="mb-1 block text-xs font-medium">英文單字 / 片語 *</label>
+          <input id="av-word" required placeholder="例如：quantitative tightening" class="w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="mb-1 block text-xs font-medium">詞性</label>
+            <input id="av-pos" placeholder="n. / v. / adj." class="w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-medium">音標（選填）</label>
+            <input id="av-ipa" placeholder="/.../" class="w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800" />
+          </div>
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-medium">中文釋義 *</label>
+          <input id="av-zh" required placeholder="例如：量化緊縮" class="w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-medium">財經觀念補充（選填）</label>
+          <textarea id="av-note" rows="2" placeholder="簡單記下它在市場上的影響..." class="w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800"></textarea>
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-medium">例句（選填）</label>
+          <input id="av-example" placeholder="貼上新聞中的原句" class="w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="av-cancel" class="rounded-lg border border-stone-200 px-3.5 py-2 text-xs font-semibold hover:bg-stone-100 dark:border-slate-700 dark:hover:bg-slate-800">取消</button>
+          <button type="submit" class="rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800">儲存單字</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-stone-900 px-4 py-2.5 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-200 dark:bg-teal-700"></div>
+
+  <script>
+    // ==================== GLOSSARY DICTIONARY ====================
+    const GLOSSARY = {
+      'hawkish': {
+        word: 'hawkish', ipa: '/ˈhɔː.kɪʃ/', pos: 'adj.',
+        zh: '鷹派的（傾向緊縮／升息）',
+        note: '形容央行官員更重視抑制通膨，傾向升息或維持高利率。相反詞為 dovish（鴿派）。',
+        example: 'The December SEP projections conveyed a hawkish policy path for 2027.'
+      },
+      'rate hike': {
+        word: 'rate hike', ipa: '/reɪt haɪk/', pos: 'n.',
+        zh: '升息',
+        note: '央行調高基準利率，使借貸成本上升，用以抑制過熱需求與通膨。',
+        example: 'The Federal Reserve delivered a second 25-basis-point rate hike unanimously.'
+      },
+      'basis point': {
+        word: 'basis point', ipa: '/ˈbeɪ.sɪs pɔɪnt/', pos: 'n.',
+        zh: '基點（bp，0.01%）',
+        note: '金融市場計算利率變動的標準單位：1 碼 = 25 bps = 0.25%。',
+        example: 'A 25bp increase lifted the federal funds rate range to 4.00%–4.25%.'
+      },
+      'yield': {
+        word: 'yield', ipa: '/jiːld/', pos: 'n.',
+        zh: '殖利率',
+        note: '投資債券或其他資產的年化報酬率。債券價格與殖利率呈反向變動。',
+        example: 'The 10-year US Treasury yield climbed back above 5%.'
+      },
+      'credit spread': {
+        word: 'credit spread', ipa: '/ˈkred.ɪt spred/', pos: 'n.',
+        zh: '信用利差',
+        note: '公司債殖利率與同天期無風險公債殖利率的差距。利差擴大代表市場認為違約風險上升。',
+        example: 'Lower-rated corporate credit spreads have widened considerably.'
+      },
+      'stabilization fund': {
+        word: 'stabilization fund', ipa: '/ˌsteɪ.bə.laɪˈzeɪ.ʃən fʌnd/', pos: 'n.',
+        zh: '金融安定基金（國安基金）',
+        note: '當金融市場出現非理性大跌或重大衝擊時，政府可動用進場護盤以穩定信心的資金。',
+        example: 'Lawmakers moved to double the National Financial Stabilization Fund to NT$1 trillion.'
+      },
+      'turnover': {
+        word: 'turnover', ipa: '/ˈtɜːn.oʊ.vər/', pos: 'n.',
+        zh: '成交金額／週轉量',
+        note: '在股市新聞中常指當日總成交值；在財報中則常指企業營收（英國常用）。',
+        example: 'The TAIEX closed lower on turnover of roughly NT$708.1 billion.'
+      },
+      'export controls': {
+        word: 'export controls', ipa: '/ˈek.spɔːrt kənˈtroʊlz/', pos: 'n.',
+        zh: '出口管制',
+        note: '政府基於國安或戰略考量，限制先進技術、晶片或設備出口至特定國家。',
+        example: 'Tighter US export controls weighed heavily on semiconductor stocks.'
+      },
+      'downgrade': {
+        word: 'downgrade', ipa: '/ˈdaʊn.ɡreɪd/', pos: 'v. / n.',
+        zh: '降評（調降信評或投資評等）',
+        note: '信評機構（如 S&P、Moody’s）調降企業債信等級（例：AA → AA-），通常會推升其融資成本。',
+        example: 'S&P Global downgraded Nvidia from AA to AA- with a negative outlook.'
+      },
+      'negative outlook': {
+        word: 'negative outlook', ipa: '/ˈneɡ.ə.tɪv ˈaʊt.lʊk/', pos: 'n.',
+        zh: '負向展望',
+        note: '信評機構預期未來 6–24 個月內進一步降評的風險高於升評。',
+        example: 'The rating agency assigned a negative outlook citing governance risks.'
+      },
+      'opportunity cost': {
+        word: 'opportunity cost', ipa: '/ˌɑː.pərˈtuː.nə.ti kɒst/', pos: 'n.',
+        zh: '機會成本',
+        note: '選擇某項資產（例如不生息的黃金）時，所放棄的其他次佳報酬（例如 5% 美債利息）。',
+        example: 'Treasury yields above 5% raise the opportunity cost of holding gold.'
+      },
+      'safe-haven': {
+        word: 'safe-haven', ipa: '/seɪf ˈheɪ.vən/', pos: 'adj. / n.',
+        zh: '避險（資產）',
+        note: '市場動盪或地緣政治緊張時，資金傾向流入的標的，如黃金、美元、美國公債。',
+        example: 'Weaker confidence sparked brief safe-haven buying in spot gold.'
+      },
+      'recession threshold': {
+        word: 'recession threshold', ipa: '/rɪˈseʃ.ən ˈθreʃ.hoʊld/', pos: 'n.',
+        zh: '衰退警戒門檻',
+        note: '美國諮商局（Conference Board）預期指數若跌破 80，歷史上常被視為未來經濟衰退的警訊。',
+        example: 'The expectations index fell to 73.8, below the 80 recession threshold.'
+      },
+      'inflation expectations': {
+        word: 'inflation expectations', ipa: '/ɪnˈfleɪ.ʃən ˌek.spekˈteɪ.ʃənz/', pos: 'n.',
+        zh: '通膨預期',
+        note: '消費者與企業對未來物價漲幅的預測。若通膨預期失控，容易形成「薪資－物價螺旋」。',
+        example: 'Twelve-month inflation expectations remained elevated at 5.4%.'
+      },
+      'settlement': {
+        word: 'settlement', ipa: '/ˈset.əl.mənt/', pos: 'n.',
+        zh: '交割',
+        note: '交易成交後，實際完成證券轉移與款項清算的程序。T+1 表示成交後第 1 個營業日完成。',
+        example: 'The offshore approval cut-off will move from T+2 to T+1 settlement.'
+      },
+      'offshore investors': {
+        word: 'offshore investors', ipa: '/ˈɒf.ʃɔːr ɪnˈves.tərz/', pos: 'n.',
+        zh: '境外／外資投資人',
+        note: '位於該市場法域之外的機構或個人投資者，通常涉及跨時區與外匯換匯作業。',
+        example: 'The 2028 timeline reflects time-zone concerns raised by offshore investors.'
+      },
+      'inflation': {
+        word: 'inflation', ipa: '/ɪnˈfleɪ.ʃən/', pos: 'n.',
+        zh: '通貨膨脹',
+        note: '整體物價水準持續上漲，貨幣購買力下降。央行常透過 PCE 或 CPI 追蹤。',
+        example: 'Higher crude oil prices revived concerns about persistent inflation.'
+      },
+      'volatility': {
+        word: 'volatility', ipa: '/ˌvɑː.ləˈtɪl.ə.ti/', pos: 'n.',
+        zh: '波動率／市場劇烈波動',
+        note: '衡量資產價格上下震盪的幅度。波動率越高，投資與風險管理的難度越高。',
+        example: 'Thin holiday trading can amplify market volatility.'
+      },
+      'post-quantum cryptography': {
+        word: 'post-quantum cryptography', ipa: '/poʊst ˈkwɒn.təm krɪpˈtɒɡ.rə.fi/', pos: 'n.',
+        zh: '後量子密碼學（PQC）',
+        note: '能在量子電腦與先進 AI 威脅下保持安全的次世代加密演算法，用以取代傳統 RSA 與橢圓曲線密碼。',
+        example: 'Eight major tech firms urged organizations to adopt post-quantum cryptography.'
+      },
+      'elliptic curve': {
+        word: 'elliptic curve', ipa: '/ɪˈlɪp.tɪk kɜːrv/', pos: 'n.',
+        zh: '橢圓曲線',
+        note: '廣泛應用於現代網路加密與數位簽章（如 ECC、區塊鏈）的代數幾何曲線。',
+        example: 'Systems relying on RSA or elliptic curve cryptography face urgent upgrades.'
+      },
+      'latency': {
+        word: 'latency', ipa: '/ˈleɪ.tən.si/', pos: 'n.',
+        zh: '延遲時間',
+        note: '系統從收到請求到產生第一個回應所需的時間，對即時語音 AI 與高頻交易都極為關鍵。',
+        example: 'The new voice AI model achieves an initial latency of 0.39 seconds.'
+      },
+      'false positive': {
+        word: 'false positive', ipa: '/fɔːls ˈpɒz.ə.tɪv/', pos: 'n.',
+        zh: '偽陽性／誤報',
+        note: '統計學與資安常用概念：實際上沒有問題，但系統或模型錯誤判定為異常或威脅。',
+        example: 'Updated cybersecurity classifiers reduced false positives by at least 60%.'
+      },
+      'formalization': {
+        word: 'formalization', ipa: '/ˌfɔːr.mə.laɪˈzeɪ.ʃən/', pos: 'n.',
+        zh: '形式化（驗證）',
+        note: '將數學證明改寫為電腦可逐行檢查的嚴謹程式碼（如 Lean 4），確保推理過程零漏洞。',
+        example: 'The sphere-packing proof underwent formalization in roughly 200,000 lines of Lean code.'
+      },
+      'counterexample': {
+        word: 'counterexample', ipa: '/ˌkaʊn.tər.ɪɡˈzɑːm.pəl/', pos: 'n.',
+        zh: '反例',
+        note: '在數學中，只要找到一個反例（counterexample），就能立刻推翻某個普遍性命題或猜想。',
+        example: 'Mathematicians constructed a counterexample showing the fairness benchmark cannot always hold.'
+      },
+      'conjecture': {
+        word: 'conjecture', ipa: '/kənˈdʒek.tʃər/', pos: 'n.',
+        zh: '猜想（尚未證明的命題）',
+        note: '數學家依據觀察與直覺提出、但尚未獲得嚴謹證明的陳述；一旦被證明即成為定理（theorem）。',
+        example: 'Several long-standing mathematical conjectures were targeted by AI-assisted provers.'
+      },
+      'topology': {
+        word: 'topology', ipa: '/təˈpɒl.ə.dʒi/', pos: 'n.',
+        zh: '拓撲學',
+        note: '研究幾何空間在連續變形（拉扯、彎曲，但不撕裂或黏合）下保持不變性質的數學分支。',
+        example: 'AI models tackled open problems across analysis, topology, and algebraic geometry.'
+      },
+      'number theory': {
+        word: 'number theory', ipa: '/ˈnʌm.bər ˈθɪə.ri/', pos: 'n.',
+        zh: '數論',
+        note: '研究整數與質數性質的純數學領域，也是現代公鑰密碼學（如 RSA）的核心基礎。',
+        example: 'Breakthroughs in number theory directly connect to modern encryption security.'
+      },
+      'mega round': {
+        word: 'mega round', ipa: '/ˈmeɡ.ə raʊnd/', pos: 'n.',
+        zh: '超大型募資輪',
+        note: '創投（VC）領域指單輪募資金額極高的融資案（通常指 1 億美元以上），反映資金高度集中於少數龍頭。',
+        example: 'Global tech funding reached $535.1 billion in 2026 across 516 mega rounds.'
+      }
+    };
+
+    // ==================== CURATED GROUNDED NEWS (DEC 2026) ====================
+    const CURATED_ARTICLES = [
+      {
+        id: 'fed-hike-dec-2026',
+        category: '總經與央行',
+        level: 'B2–C1',
+        date: '2026-12-23',
+        source: 'Federal Reserve / MUFG / KPMG',
+        titleEn: 'Fed Hikes Rates to 4.00%–4.25% Amid Oil-Driven Inflation',
+        titleZh: '油價推升通膨壓力，聯準會再度升息至 4.00%–4.25%',
+        summaryZh: '聯準會於 12 月 9 日以 12 比 0 全票通過升息 1 碼，並釋出 2027 年可能再升息兩次的偏鷹訊號。',
+        paragraphs: [
+          {
+            en: 'The Federal Reserve delivered a second 25-[[basis point]] [[rate hike]] of 2026 on December 9, voting unanimously (12–0) under Chair Kevin Warsh to lift the federal funds rate to 4.00%–4.25%.',
+            zh: '聯準會於 12 月 9 日在主席 Kevin Warsh 帶領下以 12 比 0 全票通過，實施 2026 年第二次 1 碼（25 個基點）升息，將聯邦資金利率上調至 4.00%–4.25%。'
+          },
+          {
+            en: 'Updated Summary of Economic Projections painted a [[hawkish]] path, placing the median year-end 2027 policy rate at 4.625%, which implies two more increases if [[inflation]] remains elevated. Headline PCE inflation is projected to ease from 3.7% in 2026 to 2.4% in 2027.',
+            zh: '最新經濟預測摘要（SEP）呈現偏鷹路徑，2027 年底利率中位數預估落在 4.625%，代表若通膨持續偏高，明年可能再升息兩次。總體 PCE 通膨預期將由 2026 年的 3.7% 降至 2027 年的 2.4%。'
+          },
+          {
+            en: 'Still, Warsh noted that financial conditions have tightened since September: lower-rated corporate [[credit spread]]s have widened, mortgage borrowing costs have edged up, and the trade-weighted US dollar has appreciated nearly 5%.',
+            zh: '不過 Warsh 也指出，金融情勢自 9 月以來已明顯緊縮：評等較低的企業信用利差擴大、房貸借貸成本小幅上升，貿易加權美元指數也升值將近 5%。'
+          }
+        ],
+        concept: {
+          title: '為什麼利率政策影響「債券利差」與「AI 投資」？',
+          body: '當聯準會升息時，無風險利率墊高，市場會要求信用評等較低（例如資料中心擴建或高槓桿融資）的企業支付更高的風險溢酬，因此信用利差（credit spread）擴大。這就是為什麼「高利率環境」會直接考驗科技與 AI 產業的資本支出融資能力。'
+        },
+        patterns: [
+          { phrase: 'deliver a [number]bp rate hike', meaning: '實施／宣布幅度為 X 基點的升息（財經新聞愛用動詞 deliver）' },
+          { phrase: 'paint a hawkish path', meaning: '描繪出偏鷹派的政策路徑（metaphor：paint a picture/path）' },
+          { phrase: 'edge up / edge down', meaning: '小幅走高／微幅走低（比 increase slightly 更道地）' }
+        ]
+      },
+      {
+        id: 'taiex-stabilization-fund',
+        category: '台股與亞太',
+        level: 'B1–B2',
+        date: '2026-12-23',
+        source: 'Taiwan News / TechBag Journal / AI Post Hub',
+        titleEn: 'TAIEX Plunges 1,396 Points as Lawmakers Back NT$1 Trillion Fund',
+        titleZh: '台股重挫 1,396 點，立院財委會初審將國安基金倍增至 1 兆元',
+        summaryZh: '受費半大跌與出口管制疑慮衝擊，台股收在 37,271.13 點；同日立法院財政委員會推進國安基金修法。',
+        paragraphs: [
+          {
+            en: 'Taiwan’s benchmark TAIEX fell 1,396.36 points (-3.61%) on December 23, 2026, closing at 37,271.13 on [[turnover]] of roughly NT$708.1 billion. TSMC, accounting for over 40% of market value, slid 3.73% to NT$2,065.',
+            zh: '台灣加權指數於 2026 年 12 月 23 日大跌 1,396.36 點（-3.61%），收在 37,271.13 點，成交金額約 7,081 億元新台幣。占大盤權值逾 40% 的台積電下跌 3.73% 收在 2,065 元。'
+          },
+          {
+            en: 'The same day, the Legislative Finance Committee advanced amendments to double the National Financial [[Stabilization Fund]] to NT$1 trillion (US$30.2 billion) and remove the NT$200 billion cap on borrowing from financial institutions.',
+            zh: '同日，立法院財政委員會推進修法，擬將國家金融安定基金（國安基金）規模倍增至 1 兆元新台幣（約 302 億美元），並取消原本向金融機構借款 2,000 億元的上限。'
+          },
+          {
+            en: 'Notably, [[offshore investors]] did not drive Wednesday’s selloff—exchange data showed foreign institutions bought a net NT$10.44 billion on the day. The index remains 25.2% below its October 6 peak of 49,822.55.',
+            zh: '值得注意的是，外資並非週三下跌的主因——證交所數據顯示外資當日反而淨買超 104.4 億元。目前指數仍較 10 月 6 日高點 49,822.55 點回落 25.2%。'
+          }
+        ],
+        concept: {
+          title: '指數權值集中度（Index Concentration）的放大效應',
+          body: '台積電占台股總市值逾 40%，這代表當全球半導體基金基於風險控管同步調節美股晶片設計股與台灣製造鏈時（forced de-risking），即使外資整體在台股呈買超，台股大盤仍可能出現劇烈波動。'
+        },
+        patterns: [
+          { phrase: 'account for over X% of...', meaning: '佔……超過 X%（說明權重或營收佔比的必學片語）' },
+          { phrase: 'buy a net NT$X billion', meaning: '淨買超新台幣 X 億元（賣超則為 sell a net...）' },
+          { phrase: 'remain X% below its peak', meaning: '仍低於其高點 X%（常用於衡量回撤 drawdown）' }
+        ]
+      },
+      {
+        id: 'nvidia-downgrade-chips',
+        category: '半導體與 AI',
+        level: 'B2–C1',
+        date: '2026-12-23',
+        source: 'CommBank / AI Post Hub',
+        titleEn: 'US House Passes China Chip Bill; S&P Downgrades Nvidia to AA-',
+        titleZh: '美眾院通過對中晶片管制法案，標普調降輝達信評至 AA-',
+        summaryZh: '美國國會加速收緊先進晶片出口管制，加上 S&P 調降輝達評等並給予負向展望，拖累全球半導體族群。',
+        paragraphs: [
+          {
+            en: 'US chipmakers dragged Wall Street lower after the House of Representatives passed a bill (331–0) aimed at keeping the most advanced chips and manufacturing equipment out of China, highlighting intensifying [[export controls]].',
+            zh: '美國眾議院以 331 比 0 通過旨在限制最先進晶片及設備輸往中國的法案，凸顯出口管制升溫，拖累美股半導體族群走弱。'
+          },
+          {
+            en: 'Compounding market pressure, S&P Global Ratings issued a [[downgrade]] on Nvidia from AA to AA- with a [[negative outlook]], citing governance oversight gaps and ongoing federal investigations into export-control compliance.',
+            zh: '更令市場承壓的是，標普全球評級將輝達信用評等自 AA 調降至 AA- 並給予負向展望，理由包括公司治理監督缺口，以及聯邦單位對其出口管制合規性的調查。'
+          },
+          {
+            en: 'Nvidia slid 4.6%, AMD tumbled 5.8%, Broadcom fell 2.7%, and the Philadelphia Semiconductor Index (SOX) dropped 4.57%, pulling the S&P 500 down 31.09 points to 7,318.07 and the Nasdaq down 1.1% to 24,745.98.',
+            zh: '輝達重挫 4.6%、超微（AMD）下跌 5.8%、博通跌 2.7%，費城半導體指數（SOX）大跌 4.57%，拖累標普 500 指數收低 31.09 點至 7,318.07 點，那斯達克跌 1.1% 至 24,745.98 點。'
+          }
+        ],
+        concept: {
+          title: '企業治理風險（Governance）如何反映在信用評等？',
+          body: '信用評等不只看財務比率，也評估 ESG 中的「G」（管理與治理）。當龍頭企業面臨監理合規調查或內控疑慮時，即使短期獲利強勁，信評機構仍可能調降評等並給予負向展望，進而推升債券殖利率與 CDS（信用違約交換）利差。'
+        },
+        patterns: [
+          { phrase: 'compounding market pressure', meaning: '加劇市場壓力（分詞構句放句首，連接第二個利空）' },
+          { phrase: 'citing [A] and [B]', meaning: '引述／指出 A 與 B 作為理由（新聞轉述機構說法高頻字）' },
+          { phrase: 'drag Wall Street lower', meaning: '拖累華爾街股市走低' }
+        ]
+      },
+      {
+        id: 'oil-gold-yields',
+        category: '能源與原物料',
+        level: 'B1–B2',
+        date: '2026-12-23',
+        source: 'Admiral Markets / Mitrade / CommBank',
+        titleEn: 'Oil Jumps Near $94 While Gold Slides Below $3,600 on 5% Yields',
+        titleZh: '中東緊張推升布蘭特油價逼近 94 美元，5% 殖利率壓抑金價跌破 3,600 美元',
+        summaryZh: '能源供應風險帶動原油大漲，強化通膨與升息預期，使美國 10 年期公債殖利率站上 5%，黃金連續走低。',
+        paragraphs: [
+          {
+            en: 'Brent crude jumped 3.6% to US$93.90 a barrel while WTI crude gained 3.3% to US$84.34 amid renewed Middle East shipping risks and disrupted oil exports, reviving concerns over sticky energy [[inflation]].',
+            zh: '受中東航運風險升溫與部分原油出口受阻影響，布蘭特原油勁揚 3.6% 至每桶 93.90 美元，西德州中級原油（WTI）上漲 3.3% 至 84.34 美元，再度點燃能源通膨疑慮。'
+          },
+          {
+            en: 'With the US 10-year Treasury [[yield]] trading near 5.02%–5.03% and the US Dollar Index (DXY) hovering around 106.3—close to a 21-month high—spot gold traded near $3,593–$3,601 per ounce after falling to $3,567.71 a day earlier.',
+            zh: '隨著美國 10 年期公債殖利率位於 5.02%–5.03% 附近、美元指數（DXY）盤旋在接近 21 個月高點的 106.3，黃金現貨於每盎司 3,593–3,601 美元間震盪，前一日一度觸及 3,567.71 美元。'
+          },
+          {
+            en: 'Because gold pays no interest, higher bond yields lift the [[opportunity cost]] of holding the metal. Through December 22, gold is down roughly 17.3% in 2026 from its 2025 year-end price of $4,354.',
+            zh: '由於黃金不配發利息，債券殖利率走高會拉高持有黃金的機會成本。統計至 2026 年 12 月 22 日，黃金今年來較 2025 年底的 4,354 美元下跌約 17.3%。'
+          }
+        ],
+        concept: {
+          title: '原油 → 通膨 → 殖利率 → 黃金的跨資產傳導鏈',
+          body: '這則新聞示範了經典的總經連動邏輯：地緣政治推高油價 → 市場預期通膨難以回落 → 央行升息機率上升 → 公債殖利率破 5%、美元轉強 → 不生息的黃金承受估值壓力。'
+        },
+        patterns: [
+          { phrase: 'revive concerns over...', meaning: '重新喚起對……的擔憂' },
+          { phrase: 'hover around [number]', meaning: '在……附近徘徊／盤旋' },
+          { phrase: 'amid [noun phrase]', meaning: '在……（事件／背景）之中（比 during 更具新聞感）' }
+        ]
+      },
+      {
+        id: 'consumer-confidence-slump',
+        category: '總經與央行',
+        level: 'B1–B2',
+        date: '2026-12-23',
+        source: 'Conference Board / Mitrade / CommBank',
+        titleEn: 'US Consumer Confidence Falls to 92.2 Below Recession Threshold',
+        titleZh: '美消費者信心驟降至 92.2，預期指數跌破衰退警戒線',
+        summaryZh: '美國 12 月諮商局消費者信心指數下跌 10.2 點，其中未來預期指數跌至 73.8，但 12 個月通膨預期仍達 5.4%。',
+        paragraphs: [
+          {
+            en: 'US consumer confidence dropped 10.2 points to 92.2 in December from 102.4 in November, missing economists’ forecasts of 101.6–103.3, according to The Conference Board.',
+            zh: '根據美國經濟諮商局（The Conference Board）公布的數據，12 月美國消費者信心指數自 11 月的 102.4 驟降 10.2 點至 92.2，低於經濟學家預期的 101.6–103.3。'
+          },
+          {
+            en: 'The Present Situation Index declined to 119.9, while the Expectations Index fell to 73.8—below the 80 [[recession threshold]] closely watched by markets. Meanwhile, 12-month [[inflation expectations]] stayed elevated at 5.4%.',
+            zh: '現況指數下滑至 119.9，而預期指數跌至 73.8，落入市場高度關注的 80 衰退警戒門檻之下。與此同時，未來 12 個月通膨預期仍高掛在 5.4%。'
+          },
+          {
+            en: 'Economists noted that softer equities, higher borrowing rates, and persistent price pressures dampened household sentiment, briefly triggering [[safe-haven]] buying before yields reasserted control.',
+            zh: '經濟學家指出，股市轉弱、借貸利率走高與持續的物價壓力抑鬱了家計單位信心，一度引發短暫避險買盤，隨後仍受到高殖利率壓抑。'
+          }
+        ],
+        concept: {
+          title: '停滯性通膨疑慮：信心下滑但通膨預期居高不下',
+          body: '當「成長預期轉弱（預期指數破 80）」遇上「通膨預期居高（5.4%）」，央行將面臨兩難：升息可能加深衰退風險，不升息則怕通膨失控。這正是風險管理中常討論的 macro tail risk。'
+        },
+        patterns: [
+          { phrase: 'miss economists’ forecasts', meaning: '低於／不如經濟學家預期（優於預期為 beat forecasts）' },
+          { phrase: 'stay elevated at X%', meaning: '維持在 X% 的高檔水準' },
+          { phrase: 'dampen household sentiment', meaning: '壓抑家計部門／消費者信心' }
+        ]
+      },
+      {
+        id: 'global-t1-settlement',
+        category: '監理與債券',
+        level: 'B2–C1',
+        date: '2026-12-22',
+        source: 'Bloomberg Global Regulatory Brief',
+        titleEn: 'Offshore Investors Prepare for Tighter T+1 Settlement Cut-Offs',
+        titleZh: '全球市場邁向 T+1 交割，境外投資人面臨更緊湊的核准與換匯時窗',
+        summaryZh: '跨國交割基礎設施預計 2027 年 10 月升級、2028 年全面推行，境外投資人核准截止時間將大幅提前。',
+        paragraphs: [
+          {
+            en: 'Global post-trade infrastructure upgrades are scheduled for October 2027, followed by at least six months of industry testing ahead of a 2028 transition to T+1 [[settlement]].',
+            zh: '全球後台交易基礎設施升級預計於 2027 年 10 月到位，隨後展開至少六個月的業界測試，以迎接 2028 年 T+1 交割新制。'
+          },
+          {
+            en: 'Under the proposed workflow, [[offshore investors]] would see their settlement approval cut-off shift dramatically—from 3:00 p.m. on T+2 to 9:00 a.m. on T+1.',
+            zh: '根據擬議的作業流程，境外投資人的交割核准截止時間將大幅提前——從原本 T+2 日的下午 3 點，壓縮至 T+1 日上午 9 點。'
+          },
+          {
+            en: 'The extended 2028 timeline reflects operational concerns raised by foreign institutions, including time-zone differences with New York, tighter FX conversion windows, and lower margin for manual error during periods of high [[volatility]].',
+            zh: '拉長至 2028 年的時程反映了外資機構提出的作業考量，包括與紐約的時差問題、更緊迫的外匯換匯時間窗，以及市場高波動時期人工失誤容忍度降低等挑戰。'
+          }
+        ],
+        concept: {
+          title: '為什麼縮短到 T+1 交割對銀行營運很重要？',
+          body: 'T+1 能降低市場交易對手的違約風險（counterparty risk）與保證金佔用，但對跨國保管銀行、消金／法金外匯結算系統而言，必須全面自動化對帳（straight-through processing, STP），才能在短短數小時內完成資金調度與換匯。'
+        },
+        patterns: [
+          { phrase: 'ahead of a [year] transition to...', meaning: '在……年過渡至某制度之前' },
+          { phrase: 'shift dramatically from X to Y', meaning: '由 X 大幅提前／轉移至 Y' },
+          { phrase: 'lower margin for error', meaning: '更低的容錯空間（極實用的職場與風控表達）' }
+        ]
+      },
+      {
+        id: 'tech-pqc-joint-statement',
+        category: '科技與 AI',
+        level: 'B2–C1',
+        date: '2026-12-22',
+        source: 'CellCog / PostQuantum / Fortune',
+        titleEn: 'Tech Giants Urge Post-Quantum Cryptography After AI Warnings',
+        titleZh: '八大科技巨頭呼籲加速導入後量子密碼學，2026 科技募資破 5,351 億美元',
+        summaryZh: 'Amazon、Google、OpenAI、Anthropic 等八家企業發布聯合聲明，敦促儘速升級 RSA 與橢圓曲線加密系統。',
+        paragraphs: [
+          {
+            en: 'Eight leading technology companies—Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle—issued a joint statement urging organizations to migrate to [[post-quantum cryptography]] as soon as possible.',
+            zh: 'Amazon、Anthropic、Apple、Cloudflare、Google、Microsoft、OpenAI 與 Oracle 等八大科技巨頭發表聯合聲明，敦促各機構儘速遷移至後量子密碼學。'
+          },
+          {
+            en: 'The urgency escalated after AI labs reported uncovering weaknesses in widely used internet encryption, warning that systems built on RSA or [[elliptic curve]] algorithms should prepare upgrades. Both Anthropic and OpenAI aim to complete their own migration in the first half of 2027.',
+            zh: '在 AI 實驗室揭露現行網路加密演算法存在弱點後，升級壓力急速升溫，並警告採用 RSA 或橢圓曲線加密的系統應儘早規劃更新。Anthropic 與 OpenAI 皆以 2027 年上半年完成自身系統遷移為目標。'
+          },
+          {
+            en: 'Meanwhile, industry funding surged despite security debates: global tech investment jumped 89% in 2026 to $535.1 billion across 516 [[mega round]]s, producing 155 new unicorns and 88 IPOs, according to Tracxn data cited by Fortune.',
+            zh: '與此同時，科技產業資金仍強勁湧入：根據 Fortune 引述的 Tracxn 數據，2026 年全球科技投資總額暴增 89% 至 5,351 億美元，涵蓋 516 筆超大型募資輪，並誕生 155 家新獨角獸與 88 件 IPO。'
+          }
+        ],
+        concept: {
+          title: '為什麼 AI 發展會直接衝擊 RSA 與橢圓曲線密碼？',
+          body: '傳統公鑰加密的安全性建立在「特定數學難題很難在合理時間內解開」（例如大質數分解與離散對數問題）。一旦量子運算或進階 AI 找出更有效率的演算法，網路銀行、憑證與數位簽章都必須換成抗量子的新數學結構（如格基密碼 lattice-based cryptography）。'
+        },
+        patterns: [
+          { phrase: 'urge [someone] to migrate to...', meaning: '敦促……遷移／升級至某系統（資安與科技升級高頻句）' },
+          { phrase: 'systems built on [X]', meaning: '建立在 X 架構／演算法上的系統' },
+          { phrase: 'surge X% to $Y across Z rounds', meaning: '在 Z 輪募資中暴增 X% 達到 Y 美元' }
+        ]
+      },
+      {
+        id: 'tech-ai-voice-cyber-models',
+        category: '科技與 AI',
+        level: 'B1–B2',
+        date: '2026-12-22',
+        source: 'The Hacker News / Veloare',
+        titleEn: 'AI Labs Ship Faster Voice Models and Upgraded Cyber Defenses',
+        titleZh: 'AI 實驗室推出超低延遲語音與新一代資安防護模型',
+        summaryZh: 'Google 發布初期延遲僅 0.39 秒的 Gemini 4 Live 與開源生醫模型；Anthropic 則大幅降低資安分類器誤報率。',
+        paragraphs: [
+          {
+            en: 'December saw a wave of practical AI launches. Google rolled out Gemini 4 Live, reporting an initial [[latency]] of just 0.39 seconds alongside real-time translation across more than 70 languages.',
+            zh: '12 月迎來一波實用型 AI 發布潮。Google 推出 Gemini 4 Live，宣稱初期延遲僅 0.39 秒，並支援超過 70 種語言的即時翻譯。'
+          },
+          {
+            en: 'In healthcare research, Google also open-sourced CellGemma—trained on more than 564 million cell states to predict cellular responses to treatments—alongside MedGemma 2.',
+            zh: '在生醫研究領域，Google 也開源了以逾 5.64 億個細胞狀態訓練而成、可用於預測細胞對藥物反應的 CellGemma，以及 MedGemma 2。'
+          },
+          {
+            en: 'On the security front, Anthropic unveiled Claude Opus 5.6 and Sonnet 5.6, noting that upgraded defense classifiers cut [[false positive]]s by at least 60%, helping security teams respond faster without alert fatigue.',
+            zh: '在資安面向，Anthropic 發表 Claude Opus 5.6 與 Sonnet 5.6，指出升級後的防護分類器將偽陽性（誤報）率降低至少 60%，協助資安團隊加速應變並減少警報疲勞。'
+          }
+        ],
+        concept: {
+          title: '分類模型評估指標：降低「偽陽性（False Positive）」為何關鍵？',
+          body: '在資安監控或銀行防詐系統中，若模型把大量正常交易或正常程式操作誤判為威脅（偽陽性），會耗盡人工審查資源並造成使用者困擾（alert fatigue）。降低誤報率同時維持召回率（recall），是 AI 系統能否真正上線商用的關鍵。'
+        },
+        patterns: [
+          { phrase: 'roll out [product/feature]', meaning: '推出／上線（科技新聞最常用的「發布」片語）' },
+          { phrase: 'cut [metric] by at least X%', meaning: '將某指標降低至少 X%' },
+          { phrase: 'on the security front', meaning: '在資安方面（段落轉折超好用片語）' }
+        ]
+      },
+      {
+        id: 'math-ai-proofs-lean',
+        category: '數學與科學',
+        level: 'B2–C1',
+        date: '2026-12-23',
+        source: 'Quanta Magazine / Wikipedia',
+        titleEn: 'AI-Powered Proofs and Lean 4 Reshaped Mathematics in 2026',
+        titleZh: 'AI 輔助證明與 Lean 4 形式化驗證：2026 年數學界迎來範式轉移',
+        summaryZh: 'Quanta Magazine 回顧 2026 年數學突破：AI 開始協助處理分析、拓撲與數論開放問題，並搭配形式化程式驗證。',
+        paragraphs: [
+          {
+            en: 'In its year-end recap titled “The Year Mathematics Changed Forever,” Quanta Magazine chronicled how AI systems began resolving open questions across analysis, [[topology]], algebraic geometry, and [[number theory]].',
+            zh: '《Quanta Magazine》在年終回顧《數學永遠改變的一年》中記錄了 AI 系統如何開始協助解決分析學、拓撲學、代數幾何與數論等領域的開放問題。'
+          },
+          {
+            en: 'Because raw AI arguments can still contain subtle gaps, researchers increasingly rely on [[formalization]] in proof assistants such as Lean 4. Earlier in 2026, for example, Maryna Viazovska’s sphere-packing proofs in dimensions 8 and 24 were formalized in roughly 200,000 lines of Lean code.',
+            zh: '由於 AI 直接產出的推論仍可能暗藏細微漏洞，研究者日益仰賴如 Lean 4 這類證明輔助軟體進行形式化驗證。例如在 2026 年稍早，Maryna Viazovska 針對 8 維與 24 維球體堆積問題的證明，便被改寫為約 20 萬行 Lean 程式碼完成驗證。'
+          },
+          {
+            en: 'Alongside partial progress reported on the Yang–Mills Millennium Problem in December, mathematicians emphasized that even as AI tackles long-standing [[conjecture]]s, human verification and conceptual understanding remain irreplaceable.',
+            zh: '除了 12 月傳出的楊－米爾斯千禧年難題部分進展外，數學家們也強調：即使 AI 開始挑戰懸而未決的猜想，人類的查核驗證與概念理解依然無可取代。'
+          }
+        ],
+        concept: {
+          title: '什麼是「形式化驗證（Formalization）」？',
+          body: '傳統數學論文仰賴同儕審查（peer review）逐段閱讀邏輯是否正確；而像 Lean 4 這類工具把每個定義、引理（lemma）與定理寫成可編譯的程式碼，只要編譯通過，就代表每一步推導都嚴格符合公理系統，大大降低了人類審稿的漏誤風險。'
+        },
+        patterns: [
+          { phrase: 'contain subtle gaps', meaning: '暗藏細微的邏輯漏洞／缺口' },
+          { phrase: 'rely on [X] to verify...', meaning: '仰賴 X 來驗證……' },
+          { phrase: 'long-standing conjectures', meaning: '長期懸而未決的數學猜想' }
+        ]
+      },
+      {
+        id: 'math-counterexample-fairness',
+        category: '數學與科學',
+        level: 'B1–B2',
+        date: '2026-12-02',
+        source: 'Quanta Magazine',
+        titleEn: 'A Counterexample Proves a Fairness Benchmark Cannot Always Hold',
+        titleZh: '一個反例證明：組合數學中的公平分配標準並非永遠成立',
+        summaryZh: '數學家在 2026 年 12 月建構出反例，推翻「某種理想公平且無嫉妒狀態必定存在」的預期。',
+        paragraphs: [
+          {
+            en: 'In combinatorics research highlighted by Quanta Magazine, mathematicians constructed a [[counterexample]] demonstrating that a widely studied benchmark of fairness and envy-freeness cannot always be achieved.',
+            zh: '《Quanta Magazine》介紹的一項組合數學研究指出，數學家建構出一個反例，證明某種廣受研究的「公平且無嫉妒」分配指標並非在所有情況下都能達成。'
+          },
+          {
+            en: 'In mathematics, establishing truth across infinitely many cases requires a general proof—yet disproving a universal [[conjecture]] only takes a single valid instance where the claim breaks down.',
+            zh: '在數學中，要證明一個敘述在無限多種情況下都成立，必須仰賴一般性的證明；但要推翻一個全稱猜想，只需要找到一個讓敘述失效的合法實例就足夠了。'
+          },
+          {
+            en: 'Such results resonate beyond pure theory: from auction design and resource allocation to algorithmic risk management, knowing when an idealized optimum does not exist guides engineers toward practical approximations.',
+            zh: '這類成果的影響力遠超純理論：從拍賣設計、資源分配到演算法風險管理，了解「理想最優解何時不存在」能指引工程師轉而尋找務實的近似解。'
+          }
+        ],
+        concept: {
+          title: '全稱命題的「證明」與「反證（Counterexample）」',
+          body: '這正是數學邏輯最迷人的不對稱性：想證明 ∀x P(x) 必須涵蓋所有可能；想否定它只需找到 ∃x ¬P(x)（一個反例）。在實務系統設計中，確認「不可能定理」（impossibility result）反而能避免浪費資源追求不存在的完美演算法。'
+        },
+        patterns: [
+          { phrase: 'construct a counterexample', meaning: '建構一個反例（數學論文極高頻搭配詞）' },
+          { phrase: 'where the claim breaks down', meaning: '該主張失效的情境／地方' },
+          { phrase: 'resonate beyond pure theory', meaning: '在純理論之外引起共鳴／具廣泛應用價值' }
+        ]
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: '1. 當聯準會（Fed）將政策展望形容為「hawkish」時，通常代表什麼意思？',
+        options: ['傾向降息以刺激就業', '更重視抑制通膨，傾向升息或維持高利率', '準備停止所有債券交易', '預測美元將大幅貶值'],
+        answer: 1,
+        explain: 'Hawkish（鷹派）代表對通膨保持高度警戒，傾向較緊縮的貨幣政策（升息或高利率維持更久）。'
+      },
+      {
+        q: '2. 為什麼美國 10 年期公債殖利率站上 5%，常會對黃金價格造成下跌壓力？',
+        options: ['黃金開採成本突然歸零', '黃金不配息，高殖利率提高持有黃金的機會成本', '公債殖利率越高，黃金供給量越多', '黃金只能在殖利率為負時交易'],
+        answer: 1,
+        explain: '黃金是 non-yielding asset（不生息資產）。當無風險美債能提供 5% 報酬時，投資人放棄利息持有黃金的機會成本（opportunity cost）就上升了。'
+      },
+      {
+        q: '3. 在新聞英文中，「S&P Global downgraded Nvidia from AA to AA- with a negative outlook」的 negative outlook 是指：',
+        options: ['未來一段時間內進一步降評的風險較高', '該公司即將宣布股票分割', '該公司本季毛利率已轉為負值', '主管機關已經解除所有出口管制'],
+        answer: 0,
+        explain: 'Negative outlook（負向展望）是信評機構的警示，表示未來 6–24 個月再遭調降評等的可能性大於調升。'
+      },
+      {
+        q: '4. 關於 2026 年 12 月 23 日台股與國安基金新聞，以下哪一項敘述正確？',
+        options: ['外資當日大舉賣超超過 1,000 億元', '立院財委會推進修法，擬將國安基金規模倍增至新台幣 1 兆元', '台積電占台股權值不到 10%', '國安基金決定取消股票交易市場'],
+        answer: 1,
+        explain: '財委會推進修法將國安基金規模提高至 1 兆元並移除 2,000 億元銀行借款上限；且當日外資實際為淨買超 104.4 億元。'
+      },
+      {
+        q: '5. 美國諮商局消費者信心報告中的「Expectations Index」跌破 80，市場通常將其解讀為：',
+        options: ['經濟即將進入高速擴張期', '歷史上常見的衰退警戒門檻（recession threshold）', '通膨已經回到 0%', '銀行不再提供房屋貸款'],
+        answer: 1,
+        explain: 'Expectations Index（預期指數）低於 80 在歷史經驗中常與經濟衰退風險相伴，2026 年 12 月該值降至 73.8。'
+      },
+      {
+        q: '6. 「T+1 settlement」對跨國境外投資人（offshore investors）最大的作業挑戰是：',
+        options: ['股利永遠不再發放', '交割核准截止時間大幅提前，跨時區與換匯時間窗更緊湊', '股票交易手續費自動變十倍', '投資人必須親自到美國現場交割'],
+        answer: 1,
+        explain: '核准截止時間由 T+2 下午 3 點提前到 T+1 上午 9 點，要求跨國銀行與外資在極短時間內完成對帳與換匯。'
+      },
+      {
+        q: '7. （科技）八大科技巨頭呼籲遷移至「post-quantum cryptography（後量子密碼學）」，主要是為了因應哪種風險？',
+        options: ['手機螢幕解析度不足', '現行 RSA 與橢圓曲線加密在量子／AI 攻擊下的潛在弱點', '雲端硬碟空間用完', '無線網路訊號干擾'],
+        answer: 1,
+        explain: '後量子密碼學（PQC）旨在取代傳統 RSA 與橢圓曲線演算法，確保敏感資料在先進算力與 AI 進步下仍保持安全。'
+      },
+      {
+        q: '8. （科技）資安或防詐模型中，「reducing false positives by 60%」代表什麼意義？',
+        options: ['將正常的東西誤判為威脅（誤報）的比例降低 60%', '伺服器耗電量增加 60%', '病毒數量增加 60%', '完全關閉所有資安警報'],
+        answer: 0,
+        explain: 'False positive（偽陽性／誤報）是指把正常行為錯當異常；降低誤報率能大幅減少資安人員的警報疲勞（alert fatigue）。'
+      },
+      {
+        q: '9. （數學）為什麼數學界越來越常把 AI 產出的證明放進 Lean 4 進行「formalization（形式化）」？',
+        options: ['讓論文封面排版更漂亮', '透過電腦逐行檢查推理邏輯，確保證明過程沒有暗藏細微漏洞', '自動翻譯成拉丁文', '壓縮 PDF 檔案大小'],
+        answer: 1,
+        explain: 'Formalization（形式化驗證）將定義與推導轉寫為電腦可驗證的程式碼，避免自然語言證明中的邏輯跳躍或漏誤。'
+      },
+      {
+        q: '10. （數學）在邏輯上，如果想推翻一個普遍性的數學猜想（universal conjecture），最少需要什麼？',
+        options: ['1,000 篇不同的支持論文', '只要一個合法的反例（counterexample）', '三位以上學者的投票', '超級電腦連續運算十年'],
+        answer: 1,
+        explain: '全稱命題只要找到單一讓敘述失效的合法實例（counterexample），就能嚴謹地將其推翻。'
+      }
+    ];
+
+    // ==================== STATE ====================
+    const STORAGE_KEY = 'finlingo_vocab_v1';
+    const THEME_KEY = 'finlingo_theme_v1';
+    const AUTO_REFRESH_KEY = 'finlingo_auto_refresh_v1';
+    const LAST_FETCH_KEY = 'finlingo_last_fetch_v1';
+    const WEEKLY_MINUTES = 10080;
+
+    let state = {
+      activeTab: 'news',
+      articles: [...CURATED_ARTICLES],
+      selectedArticleId: CURATED_ARTICLES[0].id,
+      category: '全部',
+      level: 'all',
+      search: '',
+      viewMode: 'bilingual', // 'bilingual' | 'en' | 'zh'
+      speechRate: 1.0,
+      isSpeaking: false,
+      autoRefreshMin: WEEKLY_MINUTES,
+      refreshTimer: null,
+      vocab: [],
+      vocabFilter: 'all',
+      flashcardMode: false,
+      fcIndex: 0,
+      quizAnswers: {},
+      modalWordKey: null,
+      goldChartInstance: null
+    };
+
+    // ==================== HELPERS ====================
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+    }
+
+    function loadVocab() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.vocab = parsed;
+            return;
+          }
+        }
+      } catch (e) { /* safe fallback */ }
+      // Default starter cards so flashcard study is immediately usable
+      state.vocab = [
+        { ...GLOSSARY['hawkish'], status: 'review', addedAt: '2026-12-23' },
+        { ...GLOSSARY['credit spread'], status: 'review', addedAt: '2026-12-23' },
+        { ...GLOSSARY['stabilization fund'], status: 'mastered', addedAt: '2026-12-23' }
+      ];
+    }
+
+    function saveVocab() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.vocab));
+      } catch (e) { /* ignore storage errors */ }
+      updateVocabCounts();
+    }
+
+    function updateVocabCounts() {
+      const n = state.vocab.length;
+      const b1 = document.getElementById('nav-vocab-count');
+      const b2 = document.getElementById('nav-vocab-count-mobile');
+      if (b1) b1.textContent = n;
+      if (b2) b2.textContent = n;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function annotateEnglish(text) {
+      if (!text) return '';
+      // If text contains explicit [[term]] markers
+      if (text.includes('[[')) {
+        return escapeHtml(text).replace(/\[\[([^\]]+)\]\]/g, (_, rawTerm) => {
+          const key = rawTerm.toLowerCase();
+          if (GLOSSARY[key]) {
+            return `<span class="vocab-term" data-vocab="${escapeHtml(key)}">${escapeHtml(rawTerm)}</span>`;
+          }
+          return escapeHtml(rawTerm);
+        });
+      }
+      // Auto-highlight glossary words for live-fetched RSS articles
+      let out = escapeHtml(text);
+      const keys = Object.keys(GLOSSARY).sort((a, b) => b.length - a.length);
+      for (const key of keys) {
+        const safe = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(`\\b(${safe}s?)\\b`, 'i');
+        if (re.test(out)) {
+          out = out.replace(re, `<span class="vocab-term" data-vocab="${escapeHtml(key)}">$1</span>`);
+        }
+      }
+      return out;
+    }
+
+    function speakText(text, rate = 1.0) {
+      try {
+        if (!('speechSynthesis' in window)) {
+          showToast('目前瀏覽器不支援語音朗讀功能');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text.replace(/\[\[|\]\]/g, ''));
+        utter.lang = 'en-US';
+        utter.rate = rate;
+        utter.onstart = () => {
+          state.isSpeaking = true;
+          updateSpeakBtn();
+        };
+        utter.onend = () => {
+          state.isSpeaking = false;
+          updateSpeakBtn();
+        };
+        utter.onerror = () => {
+          state.isSpeaking = false;
+          updateSpeakBtn();
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast('無法啟動語音朗讀');
+      }
+    }
+
+    function stopSpeech() {
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+      state.isSpeaking = false;
+      updateSpeakBtn();
+    }
+
+    function updateSpeakBtn() {
+      const btn = document.getElementById('reader-speak-btn');
+      if (!btn) return;
+      btn.innerHTML = state.isSpeaking
+        ? `<i data-lucide="square" class="h-3.5 w-3.5"></i> 停止朗讀`
+        : `<i data-lucide="volume-2" class="h-3.5 w-3.5"></i> 朗讀全文`;
+      if (window.lucide) lucide.createIcons({ nodes: [btn] });
+    }
+
+    // ==================== THEME ====================
+    function initTheme() {
+      try {
+        if (localStorage.getItem(THEME_KEY) === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+      syncThemeIcon();
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+      syncThemeIcon();
+      if (state.goldChartInstance) renderGoldChart();
+    }
+
+    function syncThemeIcon() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const icon = document.getElementById('theme-icon');
+      if (icon) {
+        icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    // ==================== LIVE RSS FETCHING ====================
+    async function fetchLiveNews() {
+      const select = document.getElementById('rss-source-select');
+      const btn = document.getElementById('fetch-now-btn');
+      const icon = document.getElementById('fetch-icon');
+      const status = document.getElementById('fetch-status');
+      const rssUrl = select.value;
+      const sourceLabel = select.options[select.selectedIndex].text;
+
+      btn.disabled = true;
+      icon.classList.add('animate-spin');
+      status.textContent = `正在連線抓取 ${sourceLabel}...`;
+
+      try {
+        const endpoint = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 9000);
+        const res = await fetch(endpoint, { signal: controller.signal });
+        clearTimeout(timeout);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data || data.status !== 'ok' || !Array.isArray(data.items) || data.items.length === 0) {
+          throw new Error('empty feed');
+        }
+
+        const liveArticles = data.items.slice(0, 6).map((item, idx) => {
+          const cleanDesc = (item.description || item.content || '')
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          const pubDate = item.pubDate ? item.pubDate.slice(0, 10) : '最新';
+          return {
+            id: `live-${Date.now()}-${idx}`,
+            isLive: true,
+            category: '即時抓取',
+            level: 'B2–C1',
+            date: pubDate,
+            source: sourceLabel,
+            url: item.link || '',
+            titleEn: item.title || 'Untitled Headline',
+            titleZh: `（即時外電）點擊下方黃底財經詞彙查解釋與發音`,
+            summaryZh: `來自 ${sourceLabel} 的最新英文財經頭條，已自動套用內建財經詞彙標註與朗讀功能。`,
+            paragraphs: [
+              {
+                en: cleanDesc || item.title || '',
+                zh: `此則為即時抓取的原文外電，可搭配語音朗讀與黃底詞彙解釋閱讀；如需完整內容可點擊「開啟原文報導」。`
+              }
+            ],
+            concept: {
+              title: '即時外電閱讀小技巧',
+              body: '閱讀英文財經快訊時，建議先抓「主詞（機構/指數）+ 動詞（升/跌/警告）+ 關鍵數字」，再點擊黃底專有名詞加入單字本複習。'
+            },
+            patterns: [
+              { phrase: 'Skim the lead sentence', meaning: '第一句通常濃縮整則新聞的核心事件與市場影響' },
+              { phrase: 'Spot causal connectors', meaning: '留意 amid / citing / after / as 等因果連接詞' }
+            ]
+          };
+        });
+
+        // Put live articles at the top while keeping curated articles underneath
+        state.articles = [...liveArticles, ...CURATED_ARTICLES];
+        state.selectedArticleId = liveArticles[0].id;
+        state.category = '全部';
+        const nowTs = Date.now();
+        try { localStorage.setItem(LAST_FETCH_KEY, String(nowTs)); } catch (e) {}
+        const dateStr = new Date(nowTs).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' });
+        const timeStr = new Date(nowTs).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+        const nextHint = state.autoRefreshMin === WEEKLY_MINUTES ? '（下次自動更新：7 天後）' : '';
+        status.textContent = `已於 ${dateStr} ${timeStr} 成功抓取 ${liveArticles.length} 則 ${sourceLabel} 新聞${nextHint}`;
+        showToast(`已更新 ${liveArticles.length} 則即時財經新聞`);
+        renderCategoryPills();
+        renderArticleList();
+        renderReader();
+      } catch (err) {
+        status.textContent = `無法連線至即時 RSS（已保留 ${CURATED_ARTICLES.length} 則精選雙語新聞）`;
+        showToast('目前網路環境無法抓取即時 RSS，已顯示精選雙語新聞');
+      } finally {
+        btn.disabled = false;
+        icon.classList.remove('animate-spin');
+      }
+    }
+
+    function setAutoRefresh(minutes, silent = false) {
+      if (state.refreshTimer) {
+        clearInterval(state.refreshTimer);
+        state.refreshTimer = null;
+      }
+      state.autoRefreshMin = Number(minutes);
+      try { localStorage.setItem(AUTO_REFRESH_KEY, String(state.autoRefreshMin)); } catch (e) {}
+      if (state.autoRefreshMin === WEEKLY_MINUTES) {
+        const weeklyMs = WEEKLY_MINUTES * 60 * 1000;
+        state.refreshTimer = setInterval(fetchLiveNews, weeklyMs);
+        if (!silent) showToast('已設定為每週一次自動更新');
+      } else if (!silent) {
+        showToast('已關閉自動更新');
+      }
+    }
+
+    function initAutoRefresh() {
+      const sel = document.getElementById('auto-refresh-select');
+      const status = document.getElementById('fetch-status');
+      let savedMin = WEEKLY_MINUTES;
+      let lastFetchTs = 0;
+      try {
+        const rawMin = localStorage.getItem(AUTO_REFRESH_KEY);
+        if (rawMin !== null) savedMin = Number(rawMin) === 0 ? 0 : WEEKLY_MINUTES;
+        const rawTs = localStorage.getItem(LAST_FETCH_KEY);
+        if (rawTs) lastFetchTs = Number(rawTs) || 0;
+      } catch (e) {}
+
+      if (sel) sel.value = String(savedMin);
+      setAutoRefresh(savedMin, true);
+
+      if (savedMin === WEEKLY_MINUTES) {
+        const weeklyMs = WEEKLY_MINUTES * 60 * 1000;
+        if (lastFetchTs > 0 && (Date.now() - lastFetchTs) >= weeklyMs) {
+          fetchLiveNews();
+        } else if (lastFetchTs > 0 && status) {
+          const nextDate = new Date(lastFetchTs + weeklyMs).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' });
+          status.textContent = `已開啟每週自動更新（預計下次：${nextDate}）`;
+        } else if (status) {
+          status.textContent = `已載入 10 則跨領域精選雙語文章 · 自動更新：每週一次`;
+        }
+      }
+    }
+
+    // ==================== RENDER: NEWS ====================
+    function getCategories() {
+      const cats = new Set(['全部']);
+      state.articles.forEach(a => cats.add(a.category));
+      return Array.from(cats);
+    }
+
+    function getFilteredArticles() {
+      const q = state.search.trim().toLowerCase();
+      return state.articles.filter(a => {
+        if (state.category !== '全部' && a.category !== state.category) return false;
+        if (state.level !== 'all' && a.level !== state.level) return false;
+        if (q) {
+          const blob = `${a.titleEn} ${a.titleZh} ${a.summaryZh} ${a.category} ${a.source}`.toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderCategoryPills() {
+      const wrap = document.getElementById('category-pills');
+      wrap.innerHTML = getCategories().map(cat => {
+        const active = state.category === cat;
+        return `<button data-cat="${escapeHtml(cat)}" class="cat-pill shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${
+          active
+            ? 'bg-teal-700 text-white shadow-sm'
+            : 'border border-stone-200 bg-white text-stone-600 hover:bg-stone-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+        }">${escapeHtml(cat)}</button>`;
+      }).join('');
+      wrap.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.category = btn.dataset.cat;
+          renderCategoryPills();
+          renderArticleList();
+        });
+      });
+    }
+
+    function renderArticleList() {
+      const list = document.getElementById('article-list');
+      const items = getFilteredArticles();
+      if (items.length === 0) {
+        list.innerHTML = `<div class="rounded-2xl border border-dashed border-stone-300 bg-white/60 p-6 text-center text-xs text-stone-500 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-400">找不到符合條件的新聞，試著調整關鍵字或分類。</div>`;
+        return;
+      }
+      list.innerHTML = items.map(a => {
+        const selected = a.id === state.selectedArticleId;
+        return `
+          <button data-id="${escapeHtml(a.id)}" class="article-card block w-full rounded-2xl border p-4 text-left transition ${
+            selected
+              ? 'border-teal-600 bg-teal-50/60 shadow-sm dark:border-teal-500 dark:bg-teal-950/30'
+              : 'border-stone-200 bg-white hover:border-teal-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-700'
+          }">
+            <div class="mb-1.5 flex items-center justify-between gap-2 text-[11px]">
+              <div class="flex items-center gap-1.5">
+                ${a.isLive ? `<span class="rounded bg-emerald-100 px-1.5 py-0.5 font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">LIVE</span>` : ''}
+                <span class="rounded bg-stone-100 px-1.5 py-0.5 font-medium text-stone-600 dark:bg-slate-800 dark:text-slate-300">${escapeHtml(a.category)}</span>
+                <span class="font-semibold text-teal-700 dark:text-teal-400">${escapeHtml(a.level)}</span>
+              </div>
+              <span class="text-stone-400 dark:text-slate-500">${escapeHtml(a.date)}</span>
+            </div>
+            <h3 class="line-clamp-2 text-sm font-bold leading-snug text-stone-900 dark:text-slate-100">${escapeHtml(a.titleEn)}</h3>
+            <p class="mt-1 line-clamp-2 text-xs text-stone-500 dark:text-slate-400">${escapeHtml(a.summaryZh)}</p>
+          </button>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.article-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopSpeech();
+          state.selectedArticleId = btn.dataset.id;
+          renderArticleList();
+          renderReader();
+        });
+      });
+    }
+
+    function renderReader() {
+      const panel = document.getElementById('reader-panel');
+      const a = state.articles.find(x => x.id === state.selectedArticleId) || state.articles[0];
+      if (!a) return;
+
+      const bodyHtml = a.paragraphs.map(p => {
+        const showEn = state.viewMode === 'bilingual' || state.viewMode === 'en';
+        const showZh = state.viewMode === 'bilingual' || state.viewMode === 'zh';
+        return `
+          <div class="space-y-1.5 border-b border-stone-100 pb-4 last:border-b-0 last:pb-0 dark:border-slate-800">
+            ${showEn ? `<p class="font-serif text-[16px] leading-relaxed text-stone-800 dark:text-slate-100 sm:text-[17px]">${annotateEnglish(p.en)}</p>` : ''}
+            ${showZh ? `<p class="text-sm leading-relaxed text-stone-600 dark:text-slate-300">${escapeHtml(p.zh)}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      panel.innerHTML = `
+        <div class="fade-up space-y-5">
+          <!-- Meta -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-full bg-teal-50 px-2.5 py-0.5 font-semibold text-teal-800 dark:bg-teal-950/70 dark:text-teal-300">${escapeHtml(a.category)}</span>
+              <span class="rounded-full bg-amber-50 px-2.5 py-0.5 font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">${escapeHtml(a.level)}</span>
+              <span class="text-stone-500 dark:text-slate-400">${escapeHtml(a.source)} · ${escapeHtml(a.date)}</span>
+            </div>
+            ${a.url ? `<a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline dark:text-teal-400">開啟原文報導 <i data-lucide="external-link" class="h-3.5 w-3.5"></i></a>` : ''}
+          </div>
+
+          <!-- Headlines -->
+          <div>
+            <h2 class="font-serif text-2xl font-bold leading-snug tracking-tight text-stone-900 dark:text-white sm:text-[26px]">${escapeHtml(a.titleEn)}</h2>
+            <p class="mt-1.5 text-base font-medium text-stone-600 dark:text-slate-300">${escapeHtml(a.titleZh)}</p>
+          </div>
+
+          <!-- Reader Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200/80 bg-stone-50/80 p-2.5 dark:border-slate-800 dark:bg-slate-800/60">
+            <div class="flex items-center gap-1">
+              <button data-mode="bilingual" class="mode-btn rounded-lg px-2.5 py-1 text-xs font-semibold ${state.viewMode === 'bilingual' ? 'bg-white text-teal-700 shadow-sm dark:bg-slate-900 dark:text-teal-300' : 'text-stone-500 hover:text-stone-800 dark:text-slate-400'}">中英對照</button>
+              <button data-mode="en" class="mode-btn rounded-lg px-2.5 py-1 text-xs font-semibold ${state.viewMode === 'en' ? 'bg-white text-teal-700 shadow-sm dark:bg-slate-900 dark:text-teal-300' : 'text-stone-500 hover:text-stone-800 dark:text-slate-400'}">純英文</button>
+              <button data-mode="zh" class="mode-btn rounded-lg px-2.5 py-1 text-xs font-semibold ${state.viewMode === 'zh' ? 'bg-white text-teal-700 shadow-sm dark:bg-slate-900 dark:text-teal-300' : 'text-stone-500 hover:text-stone-800 dark:text-slate-400'}">純中文</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="speech-rate-select" class="rounded-lg border border-stone-200 bg-white px-2 py-1 text-xs font-medium dark:border-slate-700 dark:bg-slate-900">
+                <option value="0.75" ${state.speechRate === 0.75 ? 'selected' : ''}>0.75x 慢速</option>
+                <option value="1" ${state.speechRate === 1 ? 'selected' : ''}>1.0x 正常</option>
+                <option value="1.25" ${state.speechRate === 1.25 ? 'selected' : ''}>1.25x 稍快</option>
+              </select>
+              <button id="reader-speak-btn" class="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-800">
+                <i data-lucide="volume-2" class="h-3.5 w-3.5"></i> 朗讀全文
+              </button>
+            </div>
+          </div>
+
+          <!-- Tip -->
+          <p class="flex items-center gap-1.5 text-[11px] text-amber-800 dark:text-amber-300">
+            <i data-lucide="sparkles" class="h-3.5 w-3.5 shrink-0"></i>
+            點擊內文<span class="vocab-term pointer-events-none mx-0.5">黃底標註詞彙</span>即可查看音標、財經背景並一鍵加入單字本。
+          </p>
+
+          <!-- Bilingual Body -->
+          <div class="space-y-4">${bodyHtml}</div>
+
+          <!-- Finance Concept Deep Dive -->
+          <div class="rounded-2xl border border-teal-200/80 bg-teal-50/50 p-4 dark:border-teal-900/70 dark:bg-teal-950/25">
+            <div class="flex items-center gap-2 text-xs font-bold text-teal-800 dark:text-teal-300">
+              <i data-lucide="lightbulb" class="h-4 w-4"></i>
+              ${a.category === '科技與 AI' ? '科技知識小教室' : (a.category === '數學與科學' ? '數學知識小教室' : '財經知識小教室')} · ${escapeHtml(a.concept.title)}
+            </div>
+            <p class="mt-1.5 text-sm leading-relaxed text-stone-700 dark:text-slate-300">${escapeHtml(a.concept.body)}</p>
+          </div>
+
+          <!-- English Sentence Patterns -->
+          <div class="rounded-2xl border border-stone-200 bg-stone-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+            <div class="flex items-center gap-2 text-xs font-bold text-stone-800 dark:text-slate-200">
+              <i data-lucide="pen-tool" class="h-4 w-4 text-amber-600"></i>
+              新聞英文句型拆解
+            </div>
+            <div class="mt-2.5 space-y-2">
+              ${a.patterns.map(pt => `
+                <div class="flex flex-col gap-0.5 text-xs sm:flex-row sm:items-baseline sm:gap-2">
+                  <code class="w-fit rounded bg-white px-2 py-0.5 font-mono text-[11.5px] font-semibold text-teal-800 shadow-sm dark:bg-slate-900 dark:text-teal-300">${escapeHtml(pt.phrase)}</code>
+                  <span class="text-stone-600 dark:text-slate-300">${escapeHtml(pt.meaning)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Bind controls
+      panel.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.viewMode = btn.dataset.mode;
+          renderReader();
+        });
+      });
+      const rateSel = document.getElementById('speech-rate-select');
+      if (rateSel) {
+        rateSel.addEventListener('change', (e) => {
+          state.speechRate = Number(e.target.value);
+        });
+      }
+      const speakBtn = document.getElementById('reader-speak-btn');
+      if (speakBtn) {
+        speakBtn.addEventListener('click', () => {
+          if (state.isSpeaking) {
+            stopSpeech();
+          } else {
+            const fullText = `${a.titleEn}. ` + a.paragraphs.map(p => p.en).join(' ');
+            speakText(fullText, state.speechRate);
+          }
+        });
+      }
+      panel.querySelectorAll('.vocab-term[data-vocab]').forEach(el => {
+        el.addEventListener('click', () => openVocabModal(el.dataset.vocab));
+      });
+      if (window.lucide) lucide.createIcons({ nodes: [panel] });
+    }
+
+    // ==================== VOCAB MODAL ====================
+    function openVocabModal(key) {
+      const entry = GLOSSARY[key];
+      if (!entry) return;
+      state.modalWordKey = key;
+      document.getElementById('vm-pos').textContent = entry.pos;
+      document.getElementById('vm-word').textContent = entry.word;
+      document.getElementById('vm-ipa').textContent = entry.ipa;
+      document.getElementById('vm-zh').textContent = entry.zh;
+      document.getElementById('vm-finance-note').textContent = entry.note;
+      document.getElementById('vm-example').textContent = entry.example;
+
+      const exists = state.vocab.some(v => v.word.toLowerCase() === entry.word.toLowerCase());
+      const saveBtn = document.getElementById('vm-save-btn');
+      saveBtn.disabled = exists;
+      saveBtn.innerHTML = exists
+        ? `<i data-lucide="check" class="h-3.5 w-3.5"></i> 已在單字本中`
+        : `<i data-lucide="bookmark-plus" class="h-3.5 w-3.5"></i> 加入單字本`;
+
+      const modal = document.getElementById('vocab-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons({ nodes: [modal] });
+    }
+
+    function closeVocabModal() {
+      const modal = document.getElementById('vocab-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==================== RENDER: VOCAB ====================
+    function getFilteredVocab() {
+      if (state.vocabFilter === 'review') return state.vocab.filter(v => v.status !== 'mastered');
+      if (state.vocabFilter === 'mastered') return state.vocab.filter(v => v.status === 'mastered');
+      return state.vocab;
+    }
+
+    function renderVocab() {
+      const total = state.vocab.length;
+      const mastered = state.vocab.filter(v => v.status === 'mastered').length;
+      const pct = total === 0 ? 0 : Math.round((mastered / total) * 100);
+      document.getElementById('vocab-progress-label').textContent = `熟記進度：${mastered} / ${total}（${pct}%）`;
+      document.getElementById('vocab-progress-bar').style.width = `${pct}%`;
+
+      document.querySelectorAll('.vfilter-btn').forEach(btn => {
+        const active = btn.dataset.vfilter === state.vocabFilter;
+        btn.className = `vfilter-btn rounded-md px-2.5 py-1 text-xs font-medium transition ${
+          active ? 'bg-teal-700 text-white' : 'text-stone-500 hover:bg-stone-100 dark:text-slate-400 dark:hover:bg-slate-800'
+        }`;
+      });
+
+      const fcArea = document.getElementById('flashcard-area');
+      const grid = document.getElementById('vocab-grid');
+      const items = getFilteredVocab();
+
+      if (state.flashcardMode && items.length > 0) {
+        fcArea.classList.remove('hidden');
+        grid.classList.add('hidden');
+        state.fcIndex = ((state.fcIndex % items.length) + items.length) % items.length;
+        const cur = items[state.fcIndex];
+        document.getElementById('fc-counter').textContent = `${state.fcIndex + 1} / ${items.length}`;
+        document.getElementById('fc-pos').textContent = cur.pos || 'term';
+        document.getElementById('fc-word').textContent = cur.word;
+        document.getElementById('fc-ipa').textContent = cur.ipa || '';
+        document.getElementById('fc-zh').textContent = cur.zh;
+        document.getElementById('fc-note').textContent = cur.note || '';
+        document.getElementById('fc-example').textContent = cur.example || '';
+        document.getElementById('fc-card').classList.remove('is-flipped');
+        return;
+      }
+
+      fcArea.classList.add('hidden');
+      grid.classList.remove('hidden');
+
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-stone-300 bg-white/60 p-8 text-center text-sm text-stone-500 dark:border-slate-700 dark:bg-slate-900">目前沒有符合條件的單字，快到「每日新聞」點擊黃底單字收藏吧！</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(v => {
+        const isMastered = v.status === 'mastered';
+        return `
+          <div class="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="font-serif text-lg font-bold">${escapeHtml(v.word)}</h4>
+                  <p class="text-[11px] text-stone-500 dark:text-slate-400">${escapeHtml(v.pos || '')} ${escapeHtml(v.ipa || '')}</p>
+                </div>
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  isMastered ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                }">${isMastered ? '已熟記' : '需複習'}</span>
+              </div>
+              <p class="mt-2 text-sm font-semibold text-teal-700 dark:text-teal-400">${escapeHtml(v.zh)}</p>
+              ${v.note ? `<p class="mt-1 text-xs leading-relaxed text-stone-600 dark:text-slate-300">${escapeHtml(v.note)}</p>` : ''}
+              ${v.example ? `<p class="mt-2 rounded-lg bg-stone-50 p-2 text-[11px] italic text-stone-500 dark:bg-slate-800 dark:text-slate-400">${escapeHtml(v.example)}</p>` : ''}
+            </div>
+            <div class="mt-3 flex items-center justify-between border-t border-stone-100 pt-2.5 text-xs dark:border-slate-800">
+              <div class="flex items-center gap-1.5">
+                <button data-speak="${escapeHtml(v.word)}" class="v-speak-btn rounded-md p-1.5 text-stone-500 hover:bg-stone-100 dark:hover:bg-slate-800" title="朗讀">
+                  <i data-lucide="volume-2" class="h-3.5 w-3.5"></i>
+                </button>
+                <button data-toggle="${escapeHtml(v.word)}" class="v-toggle-btn rounded-md px-2 py-1 font-medium text-teal-700 hover:bg-teal-50 dark:text-teal-400 dark:hover:bg-teal-950/50">
+                  ${isMastered ? '標記需複習' : '標記已熟記'}
+                </button>
+              </div>
+              <button data-del="${escapeHtml(v.word)}" class="v-del-btn rounded-md p-1.5 text-stone-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50" title="移除">
+                <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.v-speak-btn').forEach(b => b.addEventListener('click', () => speakText(b.dataset.speak, 0.95)));
+      grid.querySelectorAll('.v-toggle-btn').forEach(b => b.addEventListener('click', () => {
+        const target = state.vocab.find(x => x.word === b.dataset.toggle);
+        if (target) {
+          target.status = target.status === 'mastered' ? 'review' : 'mastered';
+          saveVocab();
+          renderVocab();
+        }
+      }));
+      grid.querySelectorAll('.v-del-btn').forEach(b => b.addEventListener('click', () => {
+        state.vocab = state.vocab.filter(x => x.word !== b.dataset.del);
+        saveVocab();
+        renderVocab();
+        showToast('已從單字本移除');
+      }));
+      if (window.lucide) lucide.createIcons({ nodes: [grid] });
+    }
+
+    function exportVocabCsv() {
+      if (state.vocab.length === 0) {
+        showToast('單字本目前是空的');
+        return;
+      }
+      const header = ['Word', 'POS', 'IPA', 'Meaning_ZH', 'Finance_Note', 'Example', 'Status'];
+      const rows = state.vocab.map(v => [v.word, v.pos, v.ipa, v.zh, v.note, v.example, v.status]
+        .map(val => `"${String(val || '').replace(/"/g, '""')}"`).join(','));
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'finlingo_vocab.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已匯出 finlingo_vocab.csv');
+    }
+
+    // ==================== RENDER: QUIZ ====================
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      const answeredCount = Object.keys(state.quizAnswers).length;
+      let score = 0;
+      QUIZ_QUESTIONS.forEach((item, idx) => {
+        if (state.quizAnswers[idx] === item.answer) score++;
+      });
+      document.getElementById('quiz-score-badge').textContent = `得分：${score} / ${answeredCount}（共 ${QUIZ_QUESTIONS.length} 題）`;
+
+      container.innerHTML = QUIZ_QUESTIONS.map((item, idx) => {
+        const chosen = state.quizAnswers[idx];
+        const answered = chosen !== undefined;
+        return `
+          <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <h3 class="text-sm font-bold leading-relaxed">${escapeHtml(item.q)}</h3>
+            <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              ${item.options.map((opt, oi) => {
+                let cls = 'border-stone-200 bg-stone-50 hover:border-teal-400 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-teal-600';
+                if (answered) {
+                  if (oi === item.answer) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold dark:bg-emerald-950/60 dark:text-emerald-200';
+                  else if (oi === chosen) cls = 'border-rose-400 bg-rose-50 text-rose-900 dark:bg-rose-950/60 dark:text-rose-200';
+                  else cls = 'border-stone-200 bg-stone-50/50 opacity-60 dark:border-slate-800 dark:bg-slate-900';
+                }
+                return `<button data-qi="${idx}" data-oi="${oi}" ${answered ? 'disabled' : ''} class="quiz-opt rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${cls}">${escapeHtml(opt)}</button>`;
+              }).join('')}
+            </div>
+            ${answered ? `<p class="mt-3 rounded-xl bg-teal-50/70 p-3 text-xs leading-relaxed text-teal-900 dark:bg-teal-950/40 dark:text-teal-200"><strong>詳解：</strong>${escapeHtml(item.explain)}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = Number(btn.dataset.qi);
+          const oi = Number(btn.dataset.oi);
+          state.quizAnswers[qi] = oi;
+          renderQuiz();
+        });
+      });
+    }
+
+    // ==================== RENDER: MARKETS CHART & GLOSSARY ====================
+    function renderGoldChart() {
+      const canvas = document.getElementById('gold-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      if (state.goldChartInstance) state.goldChartInstance.destroy();
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#CBD5E1' : '#475569';
+      const gridColor = isDark ? 'rgba(148,163,184,0.16)' : 'rgba(100,116,139,0.12)';
+
+      state.goldChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: ['2021', '2022', '2023', '2024', '2025', '2026 (12/22)'],
+          datasets: [{
+            label: '黃金年底收盤價 (USD/oz)',
+            data: [1829, 1824, 2069, 2605, 4354, 3599],
+            backgroundColor: [
+              'rgba(15, 118, 110, 0.55)',
+              'rgba(15, 118, 110, 0.55)',
+              'rgba(15, 118, 110, 0.65)',
+              'rgba(15, 118, 110, 0.78)',
+              'rgba(217, 119, 6, 0.85)',
+              'rgba(225, 29, 72, 0.75)'
+            ],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `$${ctx.parsed.y.toLocaleString()} / oz`
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } },
+            y: {
+              beginAtZero: true,
+              ticks: { color: textColor, font: { size: 11 }, callback: v => '$' + v },
+              grid: { color: gridColor }
+            }
+          }
+        }
+      });
+    }
+
+    function renderGlossaryCheatSheet() {
+      const wrap = document.getElementById('glossary-cheat-sheet');
+      const keys = Object.keys(GLOSSARY);
+      wrap.innerHTML = keys.map(k => {
+        const g = GLOSSARY[k];
+        const saved = state.vocab.some(v => v.word.toLowerCase() === g.word.toLowerCase());
+        return `
+          <div class="flex items-start justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50/70 p-3 dark:border-slate-800 dark:bg-slate-800/40">
+            <div class="min-w-0">
+              <div class="flex items-baseline gap-1.5">
+                <span class="font-serif text-sm font-bold">${escapeHtml(g.word)}</span>
+                <span class="text-[10px] text-stone-400">${escapeHtml(g.pos)}</span>
+              </div>
+              <p class="mt-0.5 text-xs font-medium text-teal-700 dark:text-teal-400">${escapeHtml(g.zh)}</p>
+            </div>
+            <button data-gk="${escapeHtml(k)}" class="gk-add-btn shrink-0 rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
+              saved ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-white text-stone-600 shadow-sm hover:bg-teal-50 hover:text-teal-700 dark:bg-slate-900 dark:text-slate-300'
+            }">${saved ? '已收藏' : '+ 收藏'}</button>
+          </div>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('.gk-add-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const g = GLOSSARY[btn.dataset.gk];
+          if (!g) return;
+          if (!state.vocab.some(v => v.word.toLowerCase() === g.word.toLowerCase())) {
+            state.vocab.unshift({ ...g, status: 'review', addedAt: '2026-12-24' });
+            saveVocab();
+            renderGlossaryCheatSheet();
+            showToast(`已將「${g.word}」加入單字本`);
+          }
+        });
+      });
+    }
+
+    // ==================== TAB SWITCHING ====================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['news', 'vocab', 'quiz', 'markets'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-teal-700', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('dark:bg-slate-900', active);
+        btn.classList.toggle('dark:text-teal-300', active);
+        btn.classList.toggle('text-stone-600', !active);
+        btn.classList.toggle('dark:text-slate-400', !active);
+      });
+
+      if (tab === 'vocab') renderVocab();
+      if (tab === 'quiz') renderQuiz();
+      if (tab === 'markets') {
+        renderGoldChart();
+        renderGlossaryCheatSheet();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== INIT ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadVocab();
+      updateVocabCounts();
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+      document.getElementById('fetch-now-btn').addEventListener('click', fetchLiveNews);
+      document.getElementById('auto-refresh-select').addEventListener('change', (e) => setAutoRefresh(e.target.value));
+      initAutoRefresh();
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderArticleList();
+      });
+      document.getElementById('level-filter').addEventListener('change', (e) => {
+        state.level = e.target.value;
+        renderArticleList();
+      });
+
+      // Vocab Modal
+      document.getElementById('vm-close').addEventListener('click', closeVocabModal);
+      document.getElementById('vocab-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'vocab-modal') closeVocabModal();
+      });
+      document.getElementById('vm-speak').addEventListener('click', () => {
+        if (state.modalWordKey && GLOSSARY[state.modalWordKey]) {
+          speakText(GLOSSARY[state.modalWordKey].word, 0.9);
+        }
+      });
+      document.getElementById('vm-save-btn').addEventListener('click', () => {
+        const entry = state.modalWordKey ? GLOSSARY[state.modalWordKey] : null;
+        if (!entry) return;
+        if (!state.vocab.some(v => v.word.toLowerCase() === entry.word.toLowerCase())) {
+          state.vocab.unshift({ ...entry, status: 'review', addedAt: '2026-12-24' });
+          saveVocab();
+          showToast(`已將「${entry.word}」加入單字本`);
+          openVocabModal(state.modalWordKey);
+        }
+      });
+
+      // Vocab Tab controls
+      document.querySelectorAll('.vfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.vocabFilter = btn.dataset.vfilter;
+          state.fcIndex = 0;
+          renderVocab();
+        });
+      });
+      document.getElementById('toggle-flashcard-btn').addEventListener('click', () => {
+        if (getFilteredVocab().length === 0) {
+          showToast('目前篩選下沒有單字可複習');
+          return;
+        }
+        state.flashcardMode = true;
+        state.fcIndex = 0;
+        renderVocab();
+      });
+      document.getElementById('close-flashcard-btn').addEventListener('click', () => {
+        state.flashcardMode = false;
+        renderVocab();
+      });
+      document.getElementById('fc-card').addEventListener('click', (e) => {
+        if (e.target.closest('#fc-speak-btn')) return;
+        e.currentTarget.classList.toggle('is-flipped');
+      });
+      document.getElementById('fc-speak-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const items = getFilteredVocab();
+        if (items[state.fcIndex]) speakText(items[state.fcIndex].word, 0.9);
+      });
+      document.getElementById('fc-prev-btn').addEventListener('click', () => { state.fcIndex--; renderVocab(); });
+      document.getElementById('fc-next-btn').addEventListener('click', () => { state.fcIndex++; renderVocab(); });
+      document.getElementById('fc-review-btn').addEventListener('click', () => {
+        const items = getFilteredVocab();
+        if (items[state.fcIndex]) {
+          items[state.fcIndex].status = 'review';
+          saveVocab();
+          state.fcIndex++;
+          renderVocab();
+        }
+      });
+      document.getElementById('fc-master-btn').addEventListener('click', () => {
+        const items = getFilteredVocab();
+        if (items[state.fcIndex]) {
+          items[state.fcIndex].status = 'mastered';
+          saveVocab();
+          state.fcIndex++;
+          renderVocab();
+        }
+      });
+      document.getElementById('export-csv-btn').addEventListener('click', exportVocabCsv);
+
+      // Add custom vocab modal
+      const avModal = document.getElementById('add-vocab-modal');
+      const closeAv = () => { avModal.classList.add('hidden'); avModal.classList.remove('flex'); };
+      document.getElementById('add-vocab-open-btn').addEventListener('click', () => {
+        avModal.classList.remove('hidden');
+        avModal.classList.add('flex');
+      });
+      document.getElementById('av-close').addEventListener('click', closeAv);
+      document.getElementById('av-cancel').addEventListener('click', closeAv);
+      document.getElementById('add-vocab-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const word = document.getElementById('av-word').value.trim();
+        const zh = document.getElementById('av-zh').value.trim();
+        if (!word || !zh) return;
+        state.vocab.unshift({
+          word,
+          pos: document.getElementById('av-pos').value.trim() || 'term',
+          ipa: document.getElementById('av-ipa').value.trim(),
+          zh,
+          note: document.getElementById('av-note').value.trim(),
+          example: document.getElementById('av-example').value.trim(),
+          status: 'review',
+          addedAt: '2026-12-24'
+        });
+        saveVocab();
+        e.target.reset();
+        closeAv();
+        renderVocab();
+        showToast(`已新增「${word}」`);
+      });
+
+      // Quiz reset
+      document.getElementById('quiz-reset-btn').addEventListener('click', () => {
+        state.quizAnswers = {};
+        renderQuiz();
+      });
+
+      // Initial renders
+      renderCategoryPills();
+      renderArticleList();
+      renderReader();
+      switchTab('news');
+    });
+  </script>
+</body>
+</html>
